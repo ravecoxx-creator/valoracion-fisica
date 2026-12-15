@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Valoración Física Integral: registro de participantes, pruebas físicas, baremos, diagnóstico e informes.">
+  <title>Valoración Física Integral</title>
+  <meta name="claude:search" content="Aplicación de valoración física: registra participantes, anota sentadillas, flexiones, abdominales, marcha estacionaria, plancha y burpees, y clasifica cada resultado con baremos por edad y sexo. Calcula el IMC, genera un diagnóstico con recomendaciones, guarda el historial y compara evaluaciones con gráficos de radar, barras y evolución. Similar a un software de evaluación de condición física para entrenadores.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M6 17h5l3-7 4 13 3-6h5' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style id="vfi-css">
+/* =============================================================================
+ * ESTILOS — Valoración Física Integral
+ * Mobile first · modo claro/oscuro · estilo plataforma médica/deportiva
+ * Paleta: azul profesional, verde salud, ámbar advertencia, rojo alerta.
+ * ========================================================================== */
+:root {
+  --azul: #1d4ed8; --azul-2: #dbeafe;
+  --verde: #16a34a; --verde-2: #dcfce7;
+  --ambar: #d97706; --ambar-2: #fef3c7;
+  --rojo: #dc2626; --rojo-2: #fee2e2;
+  --fondo: #f1f5f9; --superficie: #ffffff; --superficie-2: #f8fafc;
+  --texto: #0f172a; --texto-2: #64748b; --borde: #e2e8f0;
+  --sombra: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .05);
+  --radio: 12px;
+  --lateral: 250px;
+  color-scheme: light;
+}
+[data-tema="oscuro"] {
+  --azul: #60a5fa; --azul-2: #1e3a8a55;
+  --verde: #4ade80; --verde-2: #14532d66;
+  --ambar: #fbbf24; --ambar-2: #78350f66;
+  --rojo: #f87171; --rojo-2: #7f1d1d66;
+  --fondo: #0b1220; --superficie: #111a2e; --superficie-2: #16213a;
+  --texto: #e2e8f0; --texto-2: #94a3b8; --borde: #24314d;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+h1 { font-size: 1.45rem; margin: 0 0 .2rem; letter-spacing: -.01em; }
+h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
+h3 { font-size: .95rem; margin: 1.1rem 0 .4rem; }
+h2.inline { display: inline; margin: 0; }
+a { color: var(--azul); }
+.muted { color: var(--texto-2); }
+ul { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+li { margin: .15rem 0; }
+
+/* ---------------------------------------------------------------- Estructura */
+.topbar { position: sticky; top: 0; z-index: 30; height: 56px; display: flex; align-items: center; gap: .6rem; padding: 0 1rem;
+  background: var(--superficie); border-bottom: 1px solid var(--borde); }
+.marca { display: flex; align-items: center; gap: .6rem; color: var(--texto); text-decoration: none; font-weight: 650; }
+.marca-logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--azul); color: #fff; font-size: .75rem; font-weight: 800; }
+[data-tema="oscuro"] .marca-logo { color: #0b1220; }
+.topbar-acc { margin-left: auto; }
+.icon-btn { border: 1px solid var(--borde); background: var(--superficie-2); color: var(--texto); width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem; cursor: pointer; }
+
+.lateral { position: fixed; top: 56px; bottom: 0; left: 0; width: var(--lateral); padding: 1rem .7rem; background: var(--superficie);
+  border-right: 1px solid var(--borde); overflow-y: auto; z-index: 25; transform: translateX(-100%); transition: transform .2s; }
+.lateral a { display: flex; gap: .7rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; color: var(--texto); text-decoration: none; font-weight: 500; }
+.lateral a:hover { background: var(--superficie-2); }
+.lateral a.activa { background: var(--azul-2); color: var(--azul); font-weight: 650; }
+.velo { display: none; }
+body.menu-abierto .lateral { transform: none; }
+body.menu-abierto .velo { display: block; position: fixed; inset: 56px 0 0; background: rgba(0, 0, 0, .35); z-index: 20; }
+.contenido { padding: 1rem; max-width: 1200px; outline: none; }
+
+@media (min-width: 900px) {
+  .solo-movil { display: none; }
+  .lateral { transform: none; }
+  .contenido { margin-left: var(--lateral); padding: 1.6rem 2rem; }
+  body.menu-abierto .velo { display: none; }
+}
+
+/* ------------------------------------------------------------------ Tarjetas */
+.cab-vista { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-end; margin-bottom: 1rem; }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.1rem; box-shadow: var(--sombra); margin-bottom: 1rem; }
+.rejilla-2 { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.rejilla-2 > .tarjeta { margin-bottom: 0; }
+.rejilla-2 + .tarjeta, .rejilla-2 { margin-bottom: 1rem; }
+.rejilla-2.interna { margin: .6rem 0; }
+@media (min-width: 760px) { .rejilla-2 { grid-template-columns: 1fr 1fr; } }
+.caja { border-radius: 10px; padding: .2rem .9rem .4rem; border: 1px solid var(--borde); }
+.caja-verde { background: var(--verde-2); } .caja-ambar { background: var(--ambar-2); } .caja-rojo { background: var(--rojo-2); }
+.vacio-grande { text-align: center; padding: 4rem 1rem; }
+.vacio-grande p { max-width: 520px; margin: .5rem auto 1.5rem; color: var(--texto-2); }
+
+/* KPIs */
+.kpis { display: grid; gap: .8rem; grid-template-columns: repeat(2, 1fr); margin-bottom: 1rem; }
+@media (min-width: 760px) { .kpis { grid-template-columns: repeat(5, 1fr); } }
+.kpi { background: var(--superficie); border: 1px solid var(--borde); border-left: 5px solid var(--azul); border-radius: var(--radio); padding: .8rem 1rem; box-shadow: var(--sombra); display: flex; flex-direction: column; }
+.kpi-verde { border-left-color: var(--verde); } .kpi-ambar { border-left-color: var(--ambar); } .kpi-rojo { border-left-color: var(--rojo); }
+.kpi-t { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-2); }
+.kpi-v { font-size: 1.35rem; margin: .15rem 0; }
+.kpi-s { font-size: .8rem; color: var(--texto-2); }
+
+/* Semáforos */
+.sem { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .4rem; vertical-align: middle; background: var(--texto-2); }
+.sem-verde { background: var(--verde); } .sem-ambar { background: var(--ambar); } .sem-rojo { background: var(--rojo); }
+.chip { display: inline-flex; align-items: center; padding: .12rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 600; white-space: nowrap; background: var(--superficie-2); border: 1px solid var(--borde); }
+.chip-verde { background: var(--verde-2); } .chip-ambar { background: var(--ambar-2); } .chip-rojo { background: var(--rojo-2); }
+.leyenda-sem { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .85rem; color: var(--texto-2); margin: .6rem 0 0; }
+
+/* -------------------------------------------------------------------- Tablas */
+.tabla-scroll { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tabla th, .tabla td { padding: .55rem .6rem; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: middle; }
+.tabla th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--texto-2); background: var(--superficie-2); }
+.tabla small { color: var(--texto-2); }
+.acciones { white-space: nowrap; }
+.tabla-baremo td, .tabla-baremo th { text-align: center; }
+.tabla-baremo td:first-child { text-align: left; font-weight: 600; }
+.juicio { font-weight: 650; }
+.juicio.mejora { color: var(--verde); } .juicio.deterioro { color: var(--rojo); } .juicio.neutro, .juicio.igual { color: var(--texto-2); }
+
+/* --------------------------------------------------------------- Formularios */
+.rejilla-campos { display: grid; gap: .8rem; grid-template-columns: 1fr; }
+@media (min-width: 600px) { .rejilla-campos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .rejilla-campos { grid-template-columns: repeat(3, 1fr); } }
+.campo { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
+.campo > span { color: var(--texto-2); font-weight: 600; }
+.campo.ancho-2 { grid-column: 1 / -1; }
+@media (min-width: 1000px) { .campo.ancho-2 { grid-column: span 2; } }
+input, select, textarea { font: inherit; color: var(--texto); background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 9px; padding: .55rem .7rem; min-height: 42px; width: 100%; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--azul); outline-offset: 0; border-color: transparent; }
+input[readonly] { background: var(--fondo); }
+input:disabled { opacity: .6; }
+.invalido { border-color: var(--rojo) !important; background: var(--rojo-2) !important; }
+.error { color: var(--rojo); min-height: 0; font-size: .78rem; }
+.campo.calc output { min-height: 42px; display: flex; align-items: center; gap: .5rem; font-size: 1.1rem; font-weight: 700; }
+input.mini { width: 70px; min-height: 34px; padding: .3rem .4rem; text-align: center; }
+textarea.json { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; min-height: 420px; }
+.plegable { margin-top: .6rem; }
+.plegable summary { cursor: pointer; font-weight: 600; margin-bottom: .6rem; }
+#sel-participante { margin-bottom: 1rem; }
+.filtros { display: grid; gap: .8rem; grid-template-columns: repeat(2, 1fr); align-items: end; }
+.filtros .campo:first-child { grid-column: 1 / -1; }
+@media (min-width: 900px) { .filtros { grid-template-columns: 2fr repeat(5, 1fr) auto; } .filtros .campo:first-child { grid-column: auto; } }
+.selector-panel { display: flex; flex-wrap: wrap; gap: .6rem; }
+.selector-panel .campo { min-width: 180px; }
+
+/* Pruebas en el formulario */
+.pruebas { display: grid; gap: .7rem; }
+.prueba { display: grid; gap: .6rem; grid-template-columns: 1fr 1fr; align-items: end; padding: .8rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-2); }
+.prueba-nom { grid-column: 1 / -1; display: flex; flex-direction: column; }
+.prueba-nom small { color: var(--texto-2); }
+.prueba-res { grid-column: 1 / -1; display: flex; gap: .5rem; align-items: center; min-height: 30px; }
+.prueba-res small { color: var(--texto-2); }
+@media (min-width: 760px) { .prueba { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; } .prueba-nom, .prueba-res { grid-column: auto; } }
+.resumen-vivo { margin-top: 1rem; font-size: .95rem; }
+.barra-guardar { position: sticky; bottom: 0; background: var(--fondo); padding: .8rem 0; justify-content: flex-end; }
+
+/* ------------------------------------------------------------------- Botones */
+.fila-btn { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: 1rem; }
+.fila-btn.centro { justify-content: center; }
+.tarjeta .fila-btn:last-child { margin-bottom: 0; }
+.separador { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: .35rem; padding: .55rem 1rem; min-height: 40px; border-radius: 9px; border: 1px solid var(--borde);
+  background: var(--superficie); color: var(--texto); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--azul); }
+.btn-prim { background: var(--azul); border-color: var(--azul); color: #fff; }
+[data-tema="oscuro"] .btn-prim { color: #0b1220; }
+.btn-peligro { color: var(--rojo); }
+.btn-peligro:hover { border-color: var(--rojo); }
+dialog .btn-peligro { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+.btn-peq { padding: .3rem .6rem; min-height: 32px; font-size: .85rem; }
+
+.pestanas { display: flex; gap: .4rem; overflow-x: auto; margin-bottom: .8rem; padding-bottom: .2rem; }
+.pestanas button { white-space: nowrap; border: 1px solid var(--borde); background: var(--superficie); color: var(--texto); padding: .5rem .9rem; border-radius: 999px; font: inherit; cursor: pointer; }
+.pestanas button.activa { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+/* Fichas de participantes */
+.lista-tarjetas { display: grid; gap: .7rem; margin-top: 1rem; }
+.ficha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; padding: .9rem 1rem; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie-2); }
+.ficha h3 { margin: 0; }
+.ficha p { margin: .2rem 0; }
+.ficha .fila-btn { margin: 0; }
+
+/* ------------------------------------------------------------------ Gráficos */
+.grafico { width: 100%; height: auto; max-height: 380px; display: block; margin: 0 auto; }
+.g-etq { font-size: 11.5px; fill: var(--texto); }
+.g-eje { font-size: 10.5px; fill: var(--texto-2); }
+.g-val { font-size: 11px; fill: var(--texto); font-weight: 600; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; justify-content: center; font-size: .82rem; color: var(--texto-2); margin-top: .5rem; }
+.leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+.diag p { margin: .2rem 0 .6rem; }
+
+/* --------------------------------------------------------- Toasts y diálogos */
+#toasts { position: fixed; bottom: 1rem; right: 1rem; left: 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; z-index: 50; pointer-events: none; }
+.toast { background: var(--texto); color: var(--superficie); padding: .7rem 1rem; border-radius: 10px; box-shadow: var(--sombra); max-width: 420px; transition: opacity .4s; }
+.toast-error { background: var(--rojo); color: #fff; }
+.toast.fuera { opacity: 0; }
+dialog { border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); color: var(--texto); max-width: 420px; width: calc(100% - 2rem); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog .fila-btn { justify-content: flex-end; margin: 0; }
+
+/* ======================================================== Informe imprimible */
+#zona-impresion { display: none; }
+.inf { font-size: 11.5px; color: #0f172a; }
+.inf-cab { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1d4ed8; padding-bottom: 8px; margin-bottom: 12px; }
+.inf-cab h1 { font-size: 20px; margin: 0; color: #1d4ed8; }
+.inf-cab p { margin: 2px 0 0; }
+.inf-logo { width: 46px; height: 46px; border-radius: 10px; background: #1d4ed8; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.inf h2 { font-size: 13px; color: #1d4ed8; margin: 10px 0 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+.inf h3 { font-size: 12px; margin: 8px 0 3px; }
+.inf-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.inf-tab { width: 100%; border-collapse: collapse; }
+.inf-tab th, .inf-tab td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #e2e8f0; }
+.inf-tab th { color: #475569; font-weight: 600; width: 45%; }
+.inf-res th { width: auto; background: #f1f5f9; }
+.inf-graf .grafico { max-height: 250px; }
+.inf-sec { break-inside: avoid; }
+.inf-diag { break-inside: auto; }
+.inf-firma { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; break-inside: avoid; }
+.inf-firma .linea { width: 240px; border-bottom: 1px solid #0f172a; height: 40px; }
+.inf-firma p { margin: 3px 0; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  :root, [data-tema="oscuro"] { --azul: #1d4ed8; --verde: #16a34a; --ambar: #d97706; --rojo: #dc2626; --texto: #0f172a; --texto-2: #64748b; --borde: #e2e8f0; --superficie: #fff; }
+  body { background: #fff; }
+  body.imprimiendo > *:not(#zona-impresion) { display: none !important; }
+  body.imprimiendo #zona-impresion { display: block; }
+  .sem { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .inf-logo, .inf-cab { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+</style>
+</head>
+<body>
+  <!-- Barra superior -->
+  <header class="topbar">
+    <button class="icon-btn solo-movil" id="btn-menu" aria-label="Abrir menú">☰</button>
+    <a class="marca" href="#/panel"><span class="marca-logo">VFI</span><span>Valoración Física Integral</span></a>
+    <div class="topbar-acc">
+      <button class="icon-btn" id="btn-tema" aria-label="Cambiar modo claro/oscuro" title="Modo claro/oscuro">◐</button>
+    </div>
+  </header>
+
+  <!-- Navegación lateral (cajón en móvil) -->
+  <nav class="lateral" id="lateral" aria-label="Secciones">
+    <a href="#/panel" data-ruta="panel"><span>📊</span>Panel</a>
+    <a href="#/evaluar" data-ruta="evaluar"><span>➕</span>Nueva evaluación</a>
+    <a href="#/participantes" data-ruta="participantes"><span>👥</span>Participantes</a>
+    <a href="#/historial" data-ruta="historial"><span>🗂️</span>Historial</a>
+    <a href="#/comparar" data-ruta="comparar"><span>⚖️</span>Comparar</a>
+    <a href="#/baremos" data-ruta="baremos"><span>📐</span>Configuración de baremos</a>
+    <a href="#/datos" data-ruta="datos"><span>💾</span>Datos y copias</a>
+  </nav>
+  <div class="velo" id="velo"></div>
+
+  <!-- Contenido de la vista activa -->
+  <main class="contenido" id="vista" tabindex="-1"></main>
+
+  <!-- Zona usada solo para imprimir el informe PDF -->
+  <div id="zona-impresion"></div>
+
+  <!-- Diálogo de confirmación reutilizable -->
+  <dialog id="dlg-confirmar">
+    <form method="dialog">
+      <h3 id="dlg-titulo">Confirmar</h3>
+      <p id="dlg-texto"></p>
+      <div class="fila-btn">
+        <button value="no" class="btn">Cancelar</button>
+        <button value="si" class="btn btn-peligro" id="dlg-si">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Orden de carga: configuración -> núcleo -> UI -> app -->
+  <script>
+/* =============================================================================
+ * CONFIGURACIÓN DE BAREMOS
+ * -----------------------------------------------------------------------------
+ * Este archivo es la ÚNICA fuente de verdad de las pruebas físicas y de sus
+ * baremos. Transcrito de las tablas (imágenes) incrustadas en la plantilla
+ * "valoracion fisca.xlsx" (hojas HOMBRE y MUJER).
+ *
+ * Cómo se lee cada prueba:
+ *   categorias : lista ordenada de PEOR a MEJOR. Cada una tiene
+ *                  - label : texto que se muestra (el mismo que usa el Excel)
+ *                  - nivel : posición en la escala unificada de 6 niveles
+ *                            1 Muy malo · 2 Malo · 3 Regular · 4 Bueno
+ *                            5 Muy bueno · 6 Excelente
+ *   grupos     : por sexo ('M' masculino / 'F' femenino) una lista de franjas
+ *                de edad. Cada franja trae `minimos`: el valor MÍNIMO para
+ *                alcanzar cada categoría (mismo orden que `categorias`).
+ *
+ * Regla de transcripción de las tablas originales:
+ *   "<X"  -> mínimo 0      "a-b" -> mínimo a      ">X" -> mínimo X+1
+ *   Si dos rangos se solapan, el valor compartido pasa a la categoría superior.
+ *   Si entre dos rangos queda un hueco, el hueco queda en la categoría inferior.
+ *
+ * Clasificar = buscar la categoría más alta cuyo mínimo sea <= resultado.
+ *
+ * Para AGREGAR UNA PRUEBA NUEVA basta con añadir un objeto más a
+ * BAREMOS_POR_DEFECTO (o hacerlo desde la pantalla "Configuración de baremos"
+ * de la app, que guarda los cambios en el navegador). No hay que tocar nada más.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  /** Escala unificada usada por KPIs, radar, semáforo y diagnóstico. */
+  VFI.ESCALA = [
+    { nivel: 1, label: 'Muy malo' },
+    { nivel: 2, label: 'Malo' },
+    { nivel: 3, label: 'Regular' },
+    { nivel: 4, label: 'Bueno' },
+    { nivel: 5, label: 'Muy bueno' },
+    { nivel: 6, label: 'Excelente' }
+  ];
+
+  /** Umbrales del semáforo sobre la escala unificada (editables). */
+  VFI.SEMAFORO = {
+    verde: 4,   // nivel >= 4  -> 🟢 Excelente / bueno
+    ambar: 3    // nivel >= 3  -> 🟡 Moderado ; por debajo -> 🔴 Deficiente
+  };
+
+  // Categorías reutilizadas por varias pruebas ------------------------------
+  const CINCO = [
+    { label: 'Muy mala', nivel: 1 },
+    { label: 'Mala', nivel: 2 },
+    { label: 'Regular', nivel: 3 },
+    { label: 'Buena', nivel: 4 },
+    { label: 'Excelente', nivel: 6 }
+  ];
+
+  /** Atajo para declarar una franja de edad. */
+  const g = (edadMin, edadMax, minimos) => ({ edadMin, edadMax, minimos });
+
+  VFI.BAREMOS_POR_DEFECTO = {
+    /* ---------------------------------------------------------------- 3.1 */
+    sentadillas: {
+      nombre: 'Sentadillas',
+      tipo: 'repeticiones',          // 'repeticiones' | 'tiempo'
+      unidad: 'rep',
+      tiempoDefecto: '1 min',
+      zona: 'inferior',              // inferior | superior | core | cardio
+      capacidad: 'Fuerza-resistencia tren inferior',
+      fuente: 'Escuela de Salud Murcia (tabla incluida en el Excel)',
+      categorias: CINCO,
+      grupos: {
+        M: [g(20, 29, [0, 16, 21, 25, 31]), g(30, 39, [0, 14, 19, 23, 29]), g(40, 49, [0, 12, 16, 21, 27]),
+            g(50, 59, [0, 11, 15, 19, 24]), g(60, 69, [0, 11, 14, 18, 23])],
+        F: [g(20, 29, [0, 13, 17, 21, 28]), g(30, 39, [0, 12, 16, 20, 26]), g(40, 49, [0, 10, 15, 19, 24]),
+            g(50, 59, [0, 9, 13, 18, 23]), g(60, 69, [0, 9, 12, 17, 22])]
+      }
+    },
+
+    /* ---------------------------------------------------------------- 3.2 */
+    flexiones: {
+      nombre: 'Flexiones de codo',
+      tipo: 'repeticiones',
+      unidad: 'rep',
+      tiempoDefecto: '1 min',
+      zona: 'superior',
+      capacidad: 'Fuerza-resistencia tren superior',
+      fuente: 'Escuela de Salud Murcia (tabla incluida en el Excel)',
+      nota: 'Hombres 50-59: la tabla original dice "Mala 12-17" (error tipográfico); se usa 5-8.',
+      categorias: CINCO,
+      grupos: {
+        M: [g(20, 29, [0, 16, 22, 28, 35]), g(30, 39, [0, 11, 17, 22, 28]), g(40, 49, [0, 8, 12, 16, 22]),
+            g(50, 59, [0, 5, 9, 12, 18]), g(60, 69, [0, 4, 8, 11, 17])],
+        F: [g(20, 29, [0, 10, 14, 19, 28]), g(30, 39, [0, 7, 13, 18, 25]), g(40, 49, [0, 8, 12, 17, 22]),
+            g(50, 59, [0, 3, 10, 13, 18]), g(60, 69, [0, 2, 7, 12, 16])]
+      }
+    },
+
+    /* ---------------------------------------------------------------- 3.3 */
+    abdominales: {
+      nombre: 'Abdominales',
+      tipo: 'repeticiones',
+      unidad: 'rep',
+      tiempoDefecto: '1 min',
+      zona: 'core',
+      capacidad: 'Fuerza-resistencia abdominal',
+      fuente: 'Escuela de Salud Murcia (tabla incluida en el Excel)',
+      categorias: CINCO,
+      grupos: {
+        M: [g(18, 25, [0, 33, 41, 52, 66]), g(26, 35, [0, 30, 36, 44, 56]), g(36, 45, [0, 25, 33, 43, 53]),
+            g(46, 55, [0, 24, 32, 44, 53]), g(56, 65, [0, 24, 32, 41, 49])],
+        F: [g(18, 25, [0, 32, 38, 51, 61]), g(26, 35, [0, 24, 32, 37, 46]), g(36, 45, [0, 20, 28, 33, 40]),
+            g(46, 55, [0, 21, 27, 32, 38]), g(56, 65, [0, 12, 22, 27, 49])]
+      }
+    },
+
+    /* ---------------------------------------------------------------- 3.4 */
+    marcha: {
+      nombre: 'Marcha estacionaria',
+      tipo: 'repeticiones',
+      unidad: 'rep',
+      tiempoDefecto: '1 min',
+      zona: 'cardio',
+      capacidad: 'Resistencia cardiovascular',
+      fuente: 'Shvartz E. et al. 1990 (tabla incluida en el Excel)',
+      nota: 'La tabla del Excel es la de Shvartz 1990 (VO2máx, ml/kg/min) y se aplica igual a ambos sexos. ' +
+            'Se replica tal cual; conviene sustituirla por un baremo específico de pasos/min.',
+      categorias: [
+        { label: 'Muy pobre', nivel: 1 }, { label: 'Pobre', nivel: 2 }, { label: 'Aceptable', nivel: 3 },
+        { label: 'Promedio', nivel: 3 }, { label: 'Bueno', nivel: 4 }, { label: 'Muy bueno', nivel: 5 },
+        { label: 'Excelente', nivel: 6 }
+      ],
+      grupos: (() => {
+        const t = [g(20, 24, [0, 27, 32, 37, 42, 47, 52]), g(25, 29, [0, 26, 31, 36, 41, 45, 50]),
+                   g(30, 34, [0, 25, 30, 34, 38, 43, 47]), g(35, 39, [0, 24, 28, 32, 36, 41, 45]),
+                   g(40, 44, [0, 22, 26, 30, 34, 38, 42]), g(45, 49, [0, 21, 24, 28, 32, 36, 39]),
+                   g(50, 54, [0, 19, 23, 26, 30, 33, 37]), g(55, 59, [0, 18, 21, 24, 28, 31, 34]),
+                   g(60, 65, [0, 16, 19, 22, 25, 28, 31])];
+        return { M: t, F: JSON.parse(JSON.stringify(t)) };
+      })()
+    },
+
+    /* ---------------------------------------------------------------- 3.5 */
+    plancha: {
+      nombre: 'Plancha isométrica',
+      tipo: 'tiempo',
+      unidad: 's',
+      tiempoDefecto: '',
+      zona: 'core',
+      capacidad: 'Estabilidad del core',
+      fuente: 'Tabla de la hoja Excel (fila 70-72)',
+      categorias: [
+        { label: 'Malo', nivel: 2 }, { label: 'Normal', nivel: 3 },
+        { label: 'Bueno', nivel: 4 }, { label: 'Excelente', nivel: 6 }
+      ],
+      grupos: {
+        M: [g(0, 120, [0, 40, 50, 60])],
+        F: [g(0, 120, [0, 30, 40, 60])]
+      }
+    },
+
+    /* ---------------------------------------------------------------- 3.6 */
+    burpees: {
+      nombre: 'Burpees',
+      tipo: 'repeticiones',
+      unidad: 'rep',
+      tiempoDefecto: '1 min',
+      zona: 'cardio',
+      capacidad: 'Potencia y resistencia anaeróbica',
+      fuente: 'Baremo Burpees (tabla incluida en el Excel)',
+      categorias: [
+        { label: 'Malo', nivel: 2 }, { label: 'Normal', nivel: 3 }, { label: 'Bueno', nivel: 4 },
+        { label: 'Muy bueno', nivel: 5 }, { label: 'Excelente', nivel: 6 }
+      ],
+      grupos: {
+        M: [g(0, 120, [0, 31, 41, 51, 61])],
+        F: [g(0, 120, [0, 31, 41, 51, 61])]
+      }
+    }
+  };
+
+  /** Clasificación del IMC según la OMS (límite inferior de cada rango). */
+  VFI.IMC_OMS = [
+    { min: 0, label: 'Bajo peso', nivel: 2 },
+    { min: 18.5, label: 'Peso normal', nivel: 6 },
+    { min: 25, label: 'Sobrepeso', nivel: 3 },
+    { min: 30, label: 'Obesidad I', nivel: 2 },
+    { min: 35, label: 'Obesidad II', nivel: 1 },
+    { min: 40, label: 'Obesidad III', nivel: 1 }
+  ];
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * MOTOR DE CÁLCULO
+ * -----------------------------------------------------------------------------
+ * Funciones puras (sin DOM) que replican la lógica de la plantilla Excel:
+ *   - Edad a partir de la fecha de nacimiento y la fecha de evaluación.
+ *   - IMC = peso(kg) / estatura(m)^2, redondeado a 1 decimal como en el Excel.
+ *   - Clasificación OMS del IMC.
+ *   - Clasificación de cada prueba según el baremo de su sexo y franja de edad.
+ *   - Resumen global (promedio de niveles, puntaje 0-100, semáforo).
+ * Al ser funciones puras se verifican en tests/pruebas.html.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  /** Redondea a `d` decimales evitando errores de coma flotante (22.4999 -> 22.5). */
+  function redondear(n, d = 1) {
+    const f = Math.pow(10, d);
+    return Math.round((n + Number.EPSILON) * f) / f;
+  }
+
+  /** Convierte texto como "65kg", "1,70" o "170 cm" en número; null si no es válido. */
+  function aNumero(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    const m = String(v).replace(',', '.').match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  /** Edad cumplida en años entre dos fechas ISO (yyyy-mm-dd). */
+  function calcularEdad(fechaNacimiento, fechaReferencia) {
+    if (!fechaNacimiento) return null;
+    const n = new Date(fechaNacimiento + 'T00:00:00');
+    const r = fechaReferencia ? new Date(fechaReferencia + 'T00:00:00') : new Date();
+    if (isNaN(n) || isNaN(r) || r < n) return null;
+    let edad = r.getFullYear() - n.getFullYear();
+    const m = r.getMonth() - n.getMonth();
+    if (m < 0 || (m === 0 && r.getDate() < n.getDate())) edad--;
+    return edad;
+  }
+
+  /**
+   * IMC. La estatura se acepta en cm (>3) o en metros (<=3).
+   * @returns {number|null} IMC con 1 decimal
+   */
+  function calcularIMC(pesoKg, estatura) {
+    const p = aNumero(pesoKg);
+    let e = aNumero(estatura);
+    if (!p || !e || p <= 0 || e <= 0) return null;
+    if (e > 3) e = e / 100; // cm -> m
+    return redondear(p / (e * e), 1);
+  }
+
+  /** Clasificación OMS del IMC. */
+  function clasificarIMC(imc) {
+    if (imc === null || imc === undefined) return null;
+    let r = VFI.IMC_OMS[0];
+    for (const c of VFI.IMC_OMS) if (imc >= c.min) r = c;
+    return r;
+  }
+
+  /** Índice cintura-cadera (opcional, si hay ambos perímetros). */
+  function calcularICC(cintura, cadera) {
+    const a = aNumero(cintura), b = aNumero(cadera);
+    return a && b ? redondear(a / b, 2) : null;
+  }
+
+  /**
+   * Devuelve la franja de edad aplicable. Si la edad queda fuera de todas las
+   * franjas se usa la más cercana y se marca `fueraDeRango`.
+   */
+  function franjaPorEdad(grupos, edad) {
+    if (!grupos || !grupos.length) return null;
+    if (edad === null || edad === undefined) return { franja: grupos[0], fueraDeRango: true };
+    const exacta = grupos.find(x => edad >= x.edadMin && edad <= x.edadMax);
+    if (exacta) return { franja: exacta, fueraDeRango: false };
+    const ordenadas = grupos.slice().sort((a, b) => a.edadMin - b.edadMin);
+    const franja = edad < ordenadas[0].edadMin ? ordenadas[0] : ordenadas[ordenadas.length - 1];
+    return { franja, fueraDeRango: true };
+  }
+
+  /**
+   * Clasifica el resultado de una prueba.
+   * @param {object} prueba  definición del baremo (ver baremos.js)
+   * @param {number} valor   repeticiones o segundos
+   * @param {'M'|'F'} sexo
+   * @param {number} edad
+   * @returns {{label,nivel,franja,fueraDeRango,indice}|null}
+   */
+  function clasificarPrueba(prueba, valor, sexo, edad) {
+    const v = aNumero(valor);
+    if (v === null || !prueba) return null;
+    const grupos = prueba.grupos[sexo] || prueba.grupos.M;
+    const f = franjaPorEdad(grupos, edad);
+    if (!f) return null;
+    let indice = 0;
+    f.franja.minimos.forEach((min, i) => { if (v >= min) indice = i; });
+    const cat = prueba.categorias[indice];
+    return {
+      label: cat.label,
+      nivel: cat.nivel,
+      indice,
+      franja: f.franja.edadMin <= 0 && f.franja.edadMax >= 100 ? 'todas' : `${f.franja.edadMin}-${f.franja.edadMax}`,
+      fueraDeRango: f.fueraDeRango
+    };
+  }
+
+  /** Etiqueta de la escala unificada para un nivel (acepta decimales). */
+  function etiquetaNivel(nivel) {
+    const n = Math.min(6, Math.max(1, Math.round(nivel)));
+    return VFI.ESCALA.find(e => e.nivel === n).label;
+  }
+
+  /** Puntaje 0-100 a partir del nivel 1-6. */
+  const puntaje = nivel => redondear(((nivel - 1) / 5) * 100, 0);
+
+  /** Color del semáforo: 'verde' | 'ambar' | 'rojo'. */
+  function semaforo(nivel) {
+    if (nivel === null || nivel === undefined) return 'gris';
+    if (nivel >= VFI.SEMAFORO.verde) return 'verde';
+    if (nivel >= VFI.SEMAFORO.ambar) return 'ambar';
+    return 'rojo';
+  }
+
+  /** Nivel de condición física (texto) a partir del promedio de niveles. */
+  function nivelFisico(prom) {
+    if (prom >= 5.5) return 'Muy alto';
+    if (prom >= 4.5) return 'Alto';
+    if (prom >= 3.5) return 'Medio-alto';
+    if (prom >= 2.5) return 'Medio';
+    if (prom >= 1.5) return 'Bajo';
+    return 'Muy bajo';
+  }
+
+  /**
+   * Calcula TODO lo derivable de una evaluación.
+   * @param {object} ev       evaluación guardada
+   * @param {object} part     participante
+   * @param {object} baremos  baremos vigentes
+   */
+  function calcularEvaluacion(ev, part, baremos) {
+    const edad = ev.edad !== undefined && ev.edad !== null && ev.edad !== ''
+      ? aNumero(ev.edad)
+      : calcularEdad(part && part.fechaNacimiento, ev.fecha);
+    const sexo = (part && part.sexo) || 'M';
+    const imc = calcularIMC(ev.peso, ev.estatura);
+    const imcCat = clasificarIMC(imc);
+    const icc = calcularICC(ev.perimetros && ev.perimetros.cintura, ev.perimetros && ev.perimetros.cadera);
+
+    const pruebas = [];
+    Object.keys(baremos).forEach(id => {
+      const r = ev.resultados && ev.resultados[id];
+      if (!r || aNumero(r.valor) === null) return;
+      const c = clasificarPrueba(baremos[id], r.valor, sexo, edad);
+      pruebas.push(Object.assign({ id, nombre: baremos[id].nombre, zona: baremos[id].zona,
+        capacidad: baremos[id].capacidad, unidad: baremos[id].unidad, tiempo: r.tiempo,
+        valor: aNumero(r.valor), puntaje: puntaje(c.nivel), semaforo: semaforo(c.nivel) }, c));
+    });
+
+    const promNivel = pruebas.length ? pruebas.reduce((s, p) => s + p.nivel, 0) / pruebas.length : null;
+    return {
+      edad, sexo, imc, imcCat, icc, pruebas,
+      promedioNivel: promNivel === null ? null : redondear(promNivel, 2),
+      promedioPuntaje: promNivel === null ? null : puntaje(promNivel),
+      resultadoGlobal: promNivel === null ? '—' : etiquetaNivel(promNivel),
+      nivelFisico: promNivel === null ? '—' : nivelFisico(promNivel),
+      semaforoGlobal: semaforo(promNivel)
+    };
+  }
+
+  /** Fecha local de hoy en formato yyyy-mm-dd (toISOString usaría UTC y podría dar el día siguiente). */
+  function hoyISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /** Diferencias entre dos valores para la comparación pre/post. */
+  function diferencia(a, b) {
+    if (a === null || a === undefined || b === null || b === undefined) return null;
+    const abs = redondear(b - a, 2);
+    const pct = a === 0 ? null : redondear(((b - a) / Math.abs(a)) * 100, 1);
+    return { abs, pct, tendencia: abs > 0 ? 'sube' : abs < 0 ? 'baja' : 'igual' };
+  }
+
+  VFI.calc = { redondear, aNumero, calcularEdad, calcularIMC, clasificarIMC, calcularICC,
+    franjaPorEdad, clasificarPrueba, etiquetaNivel, puntaje, semaforo, nivelFisico,
+    calcularEvaluacion, diferencia, hoyISO };
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * INTERPRETACIÓN AUTOMÁTICA
+ * -----------------------------------------------------------------------------
+ * Genera el diagnóstico redactado a partir de los resultados calculados.
+ * La redacción parte del texto de la sección "CONCLUSIÓN" de la plantilla Excel
+ * y se adapta a: nivel global, zonas fuertes/débiles, IMC, edad y sexo.
+ * Todas las frases están en las tablas de abajo para poder editarlas sin tocar
+ * la lógica.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  /** Nombre legible de cada zona corporal. */
+  const ZONAS = {
+    superior: 'miembros superiores',
+    inferior: 'tren inferior',
+    core: 'zona media (core)',
+    cardio: 'capacidad cardiovascular'
+  };
+
+  /** Recomendación de entrenamiento cuando la zona es débil. */
+  const REC_ZONA = {
+    superior: 'Fortalecimiento de zona superior: seguir un plan de fortalecimiento de miembros superiores ' +
+      '(empujes, tracciones y trabajo escapular) ya que en esta zona se identificaron los mayores déficits. ' +
+      'Iniciar con variantes asistidas (flexiones inclinadas o con rodillas) y progresar en volumen.',
+    inferior: 'Fortalecimiento de tren inferior: sentadillas, zancadas y puentes de glúteo con progresión ' +
+      'de carga, priorizando la técnica y el control de rodillas.',
+    core: 'Estabilidad del core: trabajo isométrico (planchas frontales y laterales) y anti-rotación, ' +
+      '3-4 series progresando el tiempo de mantenimiento semana a semana.',
+    cardio: 'Resistencia cardiovascular: 3-5 sesiones semanales de trabajo aeróbico continuo (20-40 min) ' +
+      'y, de forma progresiva, intervalos de mayor intensidad.'
+  };
+
+  /** Texto del diagnóstico general según el nivel físico. */
+  function textoGeneral(prom, sexo) {
+    const a = sexo === 'F' ? 'a' : 'o';
+    if (prom < 2.5) {
+      return 'Usted presenta una condición física baja, comúnmente conocida como "estar fuera de forma". ' +
+        'Se observa falta de activación muscular y de estabilidad; aunque es un resultado adverso, es habitual ' +
+        'en personas con poca actividad física. Lo primordial es seguir un plan progresivo de adaptación. ' +
+        `Se sugiere entrenar acompañad${a} y con cargas individualizadas, ya que el riesgo de lesión es mayor ` +
+        'si no se ajustan la carga y la intensidad. Procure evitar periodos prolongados de inactividad durante el día.';
+    }
+    if (prom < 3.5) {
+      return 'Usted presenta una condición física moderada. Existe una base de trabajo aprovechable, ' +
+        'pero se identificaron aspectos específicos que requieren corrección para optimizar su rendimiento.';
+    }
+    if (prom < 4.5) {
+      return 'Usted presenta una buena condición física general. Demuestra niveles adecuados en la mayoría ' +
+        'de las capacidades evaluadas; aun así, hay aspectos puntuales que conviene corregir para seguir progresando.';
+    }
+    return 'Usted presenta una condición física excelente. Sus resultados se sitúan en los rangos más altos ' +
+      'de los baremos de referencia; el objetivo ahora es mantener y especializar el rendimiento.';
+  }
+
+  /** Texto sobre el IMC (adaptado del Excel). */
+  function textoIMC(cat) {
+    if (!cat) return 'Índice de Masa Corporal (IMC): no se registraron peso y estatura.';
+    const m = {
+      'Bajo peso': 'sus valores se encuentran por debajo de los rangos de normalidad.',
+      'Peso normal': 'sus valores se encuentran dentro de los rangos de normalidad.',
+      'Sobrepeso': 'sus valores se encuentran sobre los rangos de normalidad (sobrepeso).',
+      'Obesidad I': 'sus valores indican obesidad grado I.',
+      'Obesidad II': 'sus valores indican obesidad grado II.',
+      'Obesidad III': 'sus valores indican obesidad grado III.'
+    };
+    return 'Índice de Masa Corporal (IMC): ' + m[cat.label];
+  }
+
+  /**
+   * Genera el diagnóstico completo.
+   * @param {object} r     resultado de VFI.calc.calcularEvaluacion
+   * @param {object} part  participante
+   * @returns {object} secciones con texto y listas
+   */
+  function generar(r, part) {
+    const sexo = r.sexo;
+    if (!r.pruebas.length) {
+      return { vacio: true, general: 'Registre al menos una prueba física para generar el diagnóstico.' };
+    }
+    const prom = r.promedioNivel;
+    const fuertes = r.pruebas.filter(p => p.nivel >= VFI.SEMAFORO.verde);
+    const debiles = r.pruebas.filter(p => p.nivel < VFI.SEMAFORO.ambar);
+    const medias = r.pruebas.filter(p => p.nivel >= VFI.SEMAFORO.ambar && p.nivel < VFI.SEMAFORO.verde);
+
+    // Agrupar por zona: una zona es débil si su nivel medio es < ámbar.
+    const porZona = {};
+    r.pruebas.forEach(p => { (porZona[p.zona] = porZona[p.zona] || []).push(p.nivel); });
+    const mediaZona = z => porZona[z].reduce((s, n) => s + n, 0) / porZona[z].length;
+    const zonasDebiles = Object.keys(porZona).filter(z => mediaZona(z) < VFI.SEMAFORO.ambar);
+    const zonasFuertes = Object.keys(porZona).filter(z => mediaZona(z) >= VFI.SEMAFORO.verde);
+
+    const imcAlto = r.imcCat && r.imc >= 25;
+    const imcObesidad = r.imcCat && r.imc >= 30;
+    const imcBajo = r.imcCat && r.imc < 18.5;
+    const mayor = r.edad !== null && r.edad >= 60;
+
+    // ---- Diagnóstico general --------------------------------------------
+    let general = textoGeneral(prom, sexo);
+    if (zonasFuertes.length) general += ` Destaca en ${zonasFuertes.map(z => ZONAS[z] || z).join(', ')}.`;
+    if (zonasDebiles.length) general += ` Los mayores déficits se concentran en ${zonasDebiles.map(z => ZONAS[z] || z).join(', ')}.`;
+
+    // ---- Indicadores ------------------------------------------------------
+    const positivos = fuertes.map(p => `${p.nombre}: ${p.valor} ${p.unidad} — ${p.label}`);
+    if (r.imcCat && r.imcCat.label === 'Peso normal') positivos.push(`IMC ${r.imc} — Peso normal`);
+    const mejorar = debiles.concat(medias).map(p => `${p.nombre}: ${p.valor} ${p.unidad} — ${p.label}`);
+    if (r.imcCat && r.imcCat.label !== 'Peso normal') mejorar.push(`IMC ${r.imc} — ${r.imcCat.label}`);
+
+    const fortalezas = fuertes.map(p => p.capacidad);
+    const debilidades = debiles.map(p => p.capacidad);
+
+    // ---- Biometría / aptitud --------------------------------------------
+    const biometria = [textoIMC(r.imcCat)];
+    if (r.icc !== null) biometria.push(`Índice cintura-cadera: ${r.icc}.`);
+    if (imcObesidad || prom < 2 || mayor) {
+      biometria.push('Aptitud: se recomienda iniciar con intensidad baja-moderada y contar con valoración médica ' +
+        'previa antes de progresar a esfuerzos vigorosos.');
+    } else {
+      biometria.push('Aptitud: su estado actual es compatible con la realización de actividad física de intensidad ' +
+        'vigorosa, progresando de forma controlada.');
+    }
+
+    // ---- Recomendaciones de entrenamiento -------------------------------
+    const entrenamiento = zonasDebiles.map(z => REC_ZONA[z]).filter(Boolean);
+    if (prom < 3.5) {
+      entrenamiento.push('Fuerza-resistencia: programar circuitos de 2-3 vueltas con ejercicios multiarticulares, ' +
+        'priorizando la técnica antes que la velocidad y aumentando el volumen cada 1-2 semanas.');
+    } else {
+      entrenamiento.push('Fuerza-resistencia: programar estímulos de velocidad con carga externa para optimizar la ' +
+        'eficiencia biomecánica y reducir la percepción del esfuerzo en gestos veloces.');
+    }
+    if (imcAlto) entrenamiento.push('Composición corporal: aumentar el gasto energético semanal con trabajo aeróbico ' +
+      'de bajo impacto (caminata rápida, bicicleta, elíptica) además del trabajo de fuerza.');
+    if (mayor) entrenamiento.push('Edad: incluir trabajo de equilibrio y movilidad, y evitar ejercicios de alto impacto ' +
+      'hasta consolidar la base de fuerza.');
+    entrenamiento.push('Enfoque funcional: estas adaptaciones se alinean con objetivos de acondicionamiento físico y ' +
+      'entrenamiento funcional' + (imcAlto ? ', orientados a la mejora de la composición corporal.' :
+      ', orientados hacia la hipertrofia muscular (construcción de masa corporal).'));
+
+    // ---- Nutrición ------------------------------------------------------
+    const nutricion = ['Plan alimentario: mantener una dieta variada, equilibrada y con un aporte óptimo de proteínas, ' +
+      'vegetales y frutas.'];
+    if (imcAlto) nutricion.push('Balance energético: un déficit calórico moderado, guiado por un profesional de la nutrición, ' +
+      'favorecerá la reducción de masa grasa sin comprometer el rendimiento.');
+    if (imcBajo) nutricion.push('Balance energético: aumentar de forma progresiva el aporte calórico y proteico para ' +
+      'favorecer la ganancia de masa muscular.');
+    nutricion.push('Suplementación deportiva: evaluar el uso de proteína de suero, creatina y complejos multivitamínicos ' +
+      'bajo supervisión profesional.');
+
+    // ---- Recuperación ---------------------------------------------------
+    const recuperacion = ['Recuperación tisular: garantizar una hidratación estratégica y periodos de descanso adecuados ' +
+      'para asimilar la carga física del programa.', 'Sueño: procurar 7-9 horas de sueño por noche.'];
+    if (prom < 3) recuperacion.push('Dejar al menos 48 h entre sesiones intensas del mismo grupo muscular durante las ' +
+      'primeras semanas.');
+
+    // ---- Conclusión -----------------------------------------------------
+    let conclusion;
+    if (prom < 3) {
+      conclusion = 'Su base física es deficiente, pero el objetivo del plan es estimular y volver a desarrollar ' +
+        'adaptaciones físicas que favorezcan el desarrollo de sus actividades y su bienestar general. Para maximizar ' +
+        'sus resultados de forma segura, atienda de manera estricta las recomendaciones y sugerencias metodológicas de su entrenador.';
+    } else if (prom < 4.5) {
+      conclusion = 'Su base física es adecuada. El plan buscará corregir los puntos débiles detectados y consolidar ' +
+        'las fortalezas; siga las recomendaciones de su entrenador para progresar de forma segura.';
+    } else {
+      conclusion = 'Su base física es sobresaliente. El plan se orientará a mantener el nivel alcanzado y a ' +
+        'especializar el entrenamiento según sus objetivos, siempre bajo la supervisión de su entrenador.';
+    }
+    if (r.pruebas.some(p => p.fueraDeRango)) {
+      conclusion += ' Nota: la edad del participante está fuera de las franjas de algún baremo; se aplicó la franja más cercana.';
+    }
+
+    return {
+      vacio: false, general, positivos, mejorar, fortalezas, debilidades,
+      nivel: `${r.nivelFisico} (resultado global: ${r.resultadoGlobal}, ${r.promedioPuntaje}/100)`,
+      biometria, entrenamiento, nutricion, recuperacion, conclusion
+    };
+  }
+
+  /** Versión en texto plano (para exportar a CSV / Excel). */
+  function aTexto(d) {
+    if (d.vacio) return d.general;
+    const l = (t, arr) => arr && arr.length ? `${t}\n` + arr.map(x => '• ' + x).join('\n') + '\n' : '';
+    return `Diagnóstico general\n${d.general}\n` + l('Resultados biométricos', d.biometria) +
+      l('Indicadores positivos', d.positivos) + l('Aspectos a mejorar', d.mejorar) +
+      l('Fortalezas', d.fortalezas) + l('Debilidades', d.debilidades) +
+      `Nivel de condición física: ${d.nivel}\n` + l('Recomendaciones de entrenamiento', d.entrenamiento) +
+      l('Recomendaciones nutricionales', d.nutricion) + l('Recuperación', d.recuperacion) +
+      `Conclusión\n${d.conclusion}`;
+  }
+
+  VFI.diagnostico = { generar, aTexto };
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * ALMACENAMIENTO PERSISTENTE
+ * -----------------------------------------------------------------------------
+ * Base de datos local en localStorage (persistente en el navegador).
+ * Estructura:
+ *   {
+ *     version: 1,
+ *     participantes: [ {id, nombre, documento, sexo, fechaNacimiento, ...} ],
+ *     evaluaciones:  [ {id, participanteId, fecha, peso, estatura, resultados:{...}, ...} ],
+ *     baremos: null | {...}   // null = usar BAREMOS_POR_DEFECTO
+ *     ajustes: { tema, evaluador }
+ *   }
+ * Todas las escrituras pasan por `guardar()`; si localStorage no está
+ * disponible se trabaja en memoria y se avisa.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  const CLAVE = 'vfi_db_v1';
+  let db = null;
+  let persistente = true;
+
+  const vacia = () => ({ version: 1, participantes: [], evaluaciones: [], baremos: null,
+    ajustes: { tema: null, evaluador: '' } });
+
+  /** Identificador único corto. */
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  /** Copia profunda (los datos son JSON puros). */
+  const clonar = o => JSON.parse(JSON.stringify(o));
+
+  function cargar() {
+    try {
+      const raw = localStorage.getItem(CLAVE);
+      db = raw ? Object.assign(vacia(), JSON.parse(raw)) : vacia();
+    } catch (e) {
+      persistente = false;
+      db = vacia();
+    }
+    return db;
+  }
+
+  function guardar() {
+    db.actualizado = new Date().toISOString();
+    // Gancho opcional: un adaptador de plataforma (p. ej. nube) puede escuchar cada guardado
+    if (typeof VFI.alGuardar === 'function') { try { VFI.alGuardar(db); } catch (e) { /* sin efecto local */ } }
+    if (!persistente) return false;
+    try { localStorage.setItem(CLAVE, JSON.stringify(db)); return true; }
+    catch (e) { persistente = false; return false; }
+  }
+
+  // ---------------------------------------------------------------- Baremos
+  /** Baremos vigentes: los editados por el usuario o los de fábrica. */
+  const baremos = () => db.baremos || VFI.BAREMOS_POR_DEFECTO;
+  function guardarBaremos(b) { db.baremos = clonar(b); guardar(); }
+  function restaurarBaremos() { db.baremos = null; guardar(); }
+
+  // ----------------------------------------------------------- Participantes
+  const participantes = () => db.participantes;
+  const participante = id => db.participantes.find(p => p.id === id) || null;
+
+  function guardarParticipante(p) {
+    if (!p.id) { p.id = nuevoId(); p.creado = new Date().toISOString(); db.participantes.push(p); }
+    else {
+      const i = db.participantes.findIndex(x => x.id === p.id);
+      if (i >= 0) db.participantes[i] = Object.assign(db.participantes[i], p); else db.participantes.push(p);
+    }
+    guardar();
+    return p;
+  }
+
+  /** Elimina un participante y todas sus evaluaciones. */
+  function eliminarParticipante(id) {
+    db.participantes = db.participantes.filter(p => p.id !== id);
+    db.evaluaciones = db.evaluaciones.filter(e => e.participanteId !== id);
+    guardar();
+  }
+
+  // ------------------------------------------------------------ Evaluaciones
+  const evaluaciones = () => db.evaluaciones;
+  const evaluacion = id => db.evaluaciones.find(e => e.id === id) || null;
+  /** Evaluaciones de un participante, ordenadas de la más antigua a la más reciente. */
+  const evaluacionesDe = pid => db.evaluaciones.filter(e => e.participanteId === pid)
+    .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || (a.creado || '').localeCompare(b.creado || ''));
+
+  function guardarEvaluacion(e) {
+    e.modificado = new Date().toISOString();
+    if (!e.id) { e.id = nuevoId(); e.creado = e.modificado; db.evaluaciones.push(e); }
+    else {
+      const i = db.evaluaciones.findIndex(x => x.id === e.id);
+      if (i >= 0) db.evaluaciones[i] = e; else db.evaluaciones.push(e);
+    }
+    guardar();
+    return e;
+  }
+
+  function duplicarEvaluacion(id) {
+    const o = evaluacion(id);
+    if (!o) return null;
+    const c = clonar(o);
+    delete c.id;
+    c.fecha = VFI.calc.hoyISO();
+    c.observaciones = (c.observaciones ? c.observaciones + ' ' : '') + '(copia)';
+    return guardarEvaluacion(c);
+  }
+
+  function eliminarEvaluacion(id) {
+    db.evaluaciones = db.evaluaciones.filter(e => e.id !== id);
+    guardar();
+  }
+
+  // ------------------------------------------------------------------ Ajustes
+  const ajustes = () => db.ajustes;
+  function guardarAjustes(a) { db.ajustes = Object.assign(db.ajustes, a); guardar(); }
+
+  // --------------------------------------------------------- Copia de seguridad
+  const exportarTodo = () => clonar(db);
+  function importarTodo(obj) {
+    if (!obj || !Array.isArray(obj.participantes) || !Array.isArray(obj.evaluaciones)) {
+      throw new Error('El archivo no tiene el formato de copia de seguridad de la aplicación.');
+    }
+    db = Object.assign(vacia(), obj);
+    guardar();
+  }
+  function borrarTodo() { db = vacia(); guardar(); }
+
+  VFI.store = { cargar, guardar, nuevoId, clonar, baremos, guardarBaremos, restaurarBaremos,
+    participantes, participante, guardarParticipante, eliminarParticipante,
+    evaluaciones, evaluacion, evaluacionesDe, guardarEvaluacion, duplicarEvaluacion, eliminarEvaluacion,
+    ajustes, guardarAjustes, exportarTodo, importarTodo, borrarTodo,
+    get persistente() { return persistente; } };
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * GRÁFICOS SVG (sin librerías externas)
+ * -----------------------------------------------------------------------------
+ * Cada función devuelve un string SVG listo para insertar en el DOM o en el
+ * informe imprimible. Los colores salen de variables CSS para respetar el
+ * modo claro/oscuro; en el informe PDF se usan los valores claros.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const COLOR_SEM = { verde: 'var(--verde)', ambar: 'var(--ambar)', rojo: 'var(--rojo)', gris: 'var(--texto-2)' };
+
+  /**
+   * Radar de capacidades (escala 0-100).
+   * @param {Array<{etiqueta, valor}>} serieA  serie principal
+   * @param {Array<{etiqueta, valor}>} [serieB] serie de comparación opcional
+   */
+  function radar(serieA, serieB, opts = {}) {
+    const n = serieA.length;
+    if (n < 3) return '<p class="muted">Se necesitan al menos 3 pruebas para el radar.</p>';
+    // Lienzo más ancho que alto para que quepan las etiquetas laterales
+    const W = 520, H = 340, cx = W / 2, cy = H / 2, R = 120, c = cx;
+    const ang = i => (-Math.PI / 2) + (2 * Math.PI * i) / n;
+    const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / 100, cy + Math.sin(ang(i)) * R * v / 100];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="grafico" role="img" aria-label="Radar de capacidades físicas">`;
+    [20, 40, 60, 80, 100].forEach(l => {
+      svg += `<polygon points="${serieA.map((_, i) => pt(i, l).join(',')).join(' ')}" fill="none" stroke="var(--borde)" />`;
+    });
+    serieA.forEach((d, i) => {
+      const [x, y] = pt(i, 100), [lx, ly] = pt(i, 122);
+      const anchor = Math.abs(lx - c) < 8 ? 'middle' : lx > c ? 'start' : 'end';
+      svg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--borde)" />`;
+      svg += `<text x="${lx}" y="${ly + 4}" text-anchor="${anchor}" class="g-etq">${esc(d.etiqueta)}</text>`;
+    });
+    const poli = (serie, color, op) =>
+      `<polygon points="${serie.map((d, i) => pt(i, d.valor).join(',')).join(' ')}" fill="${color}" fill-opacity="${op}" stroke="${color}" stroke-width="2" />` +
+      serie.map((d, i) => { const [x, y] = pt(i, d.valor); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${color}"><title>${esc(d.etiqueta)}: ${d.valor}</title></circle>`; }).join('');
+    if (serieB) svg += poli(serieB, 'var(--texto-2)', 0.12);
+    svg += poli(serieA, 'var(--azul)', 0.25);
+    svg += '</svg>';
+    if (serieB) svg += leyenda([[opts.etiquetaA || 'Actual', 'var(--azul)'], [opts.etiquetaB || 'Anterior', 'var(--texto-2)']]);
+    return svg;
+  }
+
+  function leyenda(items) {
+    return '<div class="leyenda">' + items.map(([t, c]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('') + '</div>';
+  }
+
+  /**
+   * Barras horizontales de puntaje 0-100 coloreadas por semáforo.
+   * @param {Array<{etiqueta, valor, semaforo, detalle}>} datos
+   */
+  function barras(datos) {
+    if (!datos.length) return '<p class="muted">Sin datos.</p>';
+    const W = 560, fila = 34, izq = 150, der = 110, H = datos.length * fila + 24;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="grafico" role="img" aria-label="Barras comparativas por prueba">`;
+    [0, 50, 100].forEach(v => {
+      const x = izq + (W - izq - der) * v / 100;
+      svg += `<line x1="${x}" y1="0" x2="${x}" y2="${H - 18}" stroke="var(--borde)" stroke-dasharray="3 3"/>` +
+        `<text x="${x}" y="${H - 4}" text-anchor="middle" class="g-eje">${v}</text>`;
+    });
+    datos.forEach((d, i) => {
+      const y = i * fila + 6, w = (W - izq - der) * Math.max(d.valor, 2) / 100;
+      svg += `<text x="${izq - 8}" y="${y + 17}" text-anchor="end" class="g-etq">${esc(d.etiqueta)}</text>` +
+        `<rect x="${izq}" y="${y}" width="${w}" height="22" rx="4" fill="${COLOR_SEM[d.semaforo] || 'var(--azul)'}"><title>${esc(d.detalle || d.valor)}</title></rect>` +
+        `<text x="${izq + w + 6}" y="${y + 16}" class="g-val">${esc(d.texto || d.valor)}</text>`;
+    });
+    return svg + '</svg>';
+  }
+
+  /**
+   * Barras agrupadas (pre vs post) con valores brutos por prueba.
+   * @param {Array<{etiqueta, a, b}>} datos
+   */
+  function barrasAgrupadas(datos, etqA, etqB) {
+    if (!datos.length) return '<p class="muted">Sin pruebas en común.</p>';
+    const W = 560, H = 260, base = 220, izq = 36;
+    const max = Math.max(1, ...datos.map(d => Math.max(d.a || 0, d.b || 0))) * 1.15;
+    const ancho = (W - izq - 10) / datos.length;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="grafico" role="img" aria-label="Comparación pre-post">`;
+    [0, 0.5, 1].forEach(f => {
+      const y = base - (base - 16) * f;
+      svg += `<line x1="${izq}" y1="${y}" x2="${W}" y2="${y}" stroke="var(--borde)" stroke-dasharray="3 3"/>` +
+        `<text x="${izq - 4}" y="${y + 4}" text-anchor="end" class="g-eje">${Math.round(max * f)}</text>`;
+    });
+    datos.forEach((d, i) => {
+      const x0 = izq + i * ancho + ancho * 0.15, bw = ancho * 0.33;
+      const h = v => (base - 16) * (v || 0) / max;
+      svg += `<rect x="${x0}" y="${base - h(d.a)}" width="${bw}" height="${h(d.a)}" rx="3" fill="var(--texto-2)"><title>${esc(etqA)}: ${d.a}</title></rect>`;
+      svg += `<rect x="${x0 + bw + 3}" y="${base - h(d.b)}" width="${bw}" height="${h(d.b)}" rx="3" fill="var(--azul)"><title>${esc(etqB)}: ${d.b}</title></rect>`;
+      svg += `<text x="${x0 + bw}" y="${base + 16}" text-anchor="middle" class="g-etq">${esc(d.etiqueta)}</text>`;
+    });
+    return svg + '</svg>' + leyenda([[etqA, 'var(--texto-2)'], [etqB, 'var(--azul)']]);
+  }
+
+  /**
+   * Líneas de evolución histórica.
+   * @param {string[]} fechas  eje X
+   * @param {Array<{nombre, valores:number[], color}>} series  valores 0-100 (null = sin dato)
+   */
+  function lineas(fechas, series) {
+    if (fechas.length < 2) return '<p class="muted">Se necesitan al menos 2 evaluaciones para ver la evolución.</p>';
+    const W = 560, H = 260, izq = 36, der = 40, base = 220;
+    const x = i => izq + (W - izq - der) * i / (fechas.length - 1);
+    const y = v => base - (base - 16) * v / 100;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="grafico" role="img" aria-label="Evolución histórica">`;
+    [0, 50, 100].forEach(v => {
+      svg += `<line x1="${izq}" y1="${y(v)}" x2="${W - der}" y2="${y(v)}" stroke="var(--borde)" stroke-dasharray="3 3"/>` +
+        `<text x="${izq - 4}" y="${y(v) + 4}" text-anchor="end" class="g-eje">${v}</text>`;
+    });
+    fechas.forEach((f, i) => { svg += `<text x="${x(i)}" y="${base + 16}" text-anchor="middle" class="g-eje">${esc(f)}</text>`; });
+    series.forEach(s => {
+      const pts = s.valores.map((v, i) => v === null ? null : [x(i), y(v)]).filter(Boolean);
+      if (!pts.length) return;
+      svg += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.grueso ? 3.5 : 2}" />`;
+      s.valores.forEach((v, i) => { if (v !== null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.color}"><title>${esc(s.nombre)} ${esc(fechas[i])}: ${v}</title></circle>`; });
+    });
+    return svg + '</svg>' + leyenda(series.map(s => [s.nombre, s.color]));
+  }
+
+  /** Paleta para series de evolución. */
+  VFI.PALETA = ['#2563eb', '#16a34a', '#d97706', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+
+  VFI.graficos = { radar, barras, barrasAgrupadas, lineas, leyenda };
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * EXPORTACIÓN: CSV, EXCEL (.xlsx real) y PDF (informe imprimible)
+ * -----------------------------------------------------------------------------
+ *  - CSV  : separador ";" y BOM UTF-8 para que Excel en español lo abra bien.
+ *  - XLSX : se genera un libro Office Open XML auténtico con un empaquetador
+ *           ZIP propio (método "store", sin compresión) -> sin dependencias.
+ *  - PDF  : se construye el informe en HTML y se usa el diálogo de impresión
+ *           del navegador ("Guardar como PDF").
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  const esc = s => String(s === null || s === undefined ? '' : s)
+    .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ======================================================= Tabla de datos
+  /**
+   * Convierte evaluaciones en una tabla (cabecera + filas) reutilizada por CSV y XLSX.
+   * @param {Array<object>} evs evaluaciones
+   */
+  function tabla(evs) {
+    const B = VFI.store.baremos();
+    const ids = Object.keys(B);
+    const cab = ['Participante', 'Documento', 'Sexo', 'Edad', 'Fecha evaluación', 'Peso (kg)', 'Estatura (cm)',
+      'IMC', 'Clasificación IMC', '% Grasa', 'ICC'];
+    ids.forEach(id => cab.push(`${B[id].nombre} - tiempo`, `${B[id].nombre} - resultado (${B[id].unidad})`,
+      `${B[id].nombre} - clasificación`));
+    cab.push('Puntaje promedio (0-100)', 'Resultado global', 'Nivel físico', 'Evaluador', 'Observaciones', 'Diagnóstico');
+
+    const filas = evs.map(ev => {
+      const p = VFI.store.participante(ev.participanteId) || {};
+      const r = VFI.calc.calcularEvaluacion(ev, p, B);
+      const d = VFI.diagnostico.generar(r, p);
+      const f = [p.nombre, p.documento, p.sexo === 'F' ? 'Femenino' : 'Masculino', r.edad, ev.fecha,
+        VFI.calc.aNumero(ev.peso), VFI.calc.aNumero(ev.estatura), r.imc, r.imcCat ? r.imcCat.label : '',
+        VFI.calc.aNumero(ev.grasa), r.icc];
+      ids.forEach(id => {
+        const pr = r.pruebas.find(x => x.id === id);
+        const res = (ev.resultados || {})[id] || {};
+        f.push(res.tiempo || '', pr ? pr.valor : '', pr ? pr.label : '');
+      });
+      f.push(r.promedioPuntaje, r.resultadoGlobal, r.nivelFisico, ev.evaluador || '', ev.observaciones || '',
+        VFI.diagnostico.aTexto(d));
+      return f;
+    });
+    return { cab, filas };
+  }
+
+  // ================================================================== CSV
+  function csv(evs) {
+    const { cab, filas } = tabla(evs);
+    const celda = v => {
+      if (v === null || v === undefined) return '';
+      const s = typeof v === 'number' ? String(v).replace('.', ',') : String(v);
+      return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return '﻿' + [cab, ...filas].map(f => f.map(celda).join(';')).join('\r\n');
+  }
+
+  // ============================================================ ZIP + XLSX
+  const CRC_TABLA = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLA[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  /** Empaqueta archivos {nombre: texto} en un ZIP sin compresión. */
+  function zip(archivos) {
+    const enc = new TextEncoder();
+    const partes = [], central = [];
+    let offset = 0;
+    const u16 = v => [v & 0xFF, (v >>> 8) & 0xFF];
+    const u32 = v => [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF];
+    Object.keys(archivos).forEach(nombre => {
+      const datos = enc.encode(archivos[nombre]);
+      const nb = enc.encode(nombre);
+      const crc = crc32(datos);
+      const cabLocal = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21),
+        ...u32(crc), ...u32(datos.length), ...u32(datos.length), ...u16(nb.length), ...u16(0)]);
+      partes.push(cabLocal, nb, datos);
+      central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21),
+        ...u32(crc), ...u32(datos.length), ...u32(datos.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+        ...u32(0), ...u32(offset)]), nb);
+      offset += cabLocal.length + nb.length + datos.length;
+    });
+    const tamCentral = central.reduce((s, a) => s + a.length, 0);
+    const n = Object.keys(archivos).length;
+    const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(n), ...u16(n), ...u32(tamCentral), ...u32(offset), ...u16(0)]);
+    return new Blob([...partes, ...central, fin], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  /** Letra de columna Excel (0 -> A, 26 -> AA). */
+  function col(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  /** XML de una hoja: cabecera en negrita, números como números, texto inline. */
+  function hojaXML(cab, filas) {
+    const fila = (vals, r, estilo) => `<row r="${r}">` + vals.map((v, i) => {
+      const ref = col(i) + r;
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}"${estilo}><v>${v}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"${estilo}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    }).join('') + '</row>';
+    const anchos = cab.map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${i === cab.length - 1 ? 80 : 18}" customWidth="1"/>`).join('');
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      `<cols>${anchos}</cols><sheetData>` + fila(cab, 1, ' s="1"') + filas.map((f, i) => fila(f, i + 2, '')).join('') +
+      '</sheetData></worksheet>';
+  }
+
+  /**
+   * Genera un .xlsx con varias hojas.
+   * @param {Array<{nombre, cab, filas}>} hojas
+   */
+  function xlsx(hojas) {
+    const ws = hojas.map((h, i) => `<sheet name="${esc(h.nombre.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('');
+    const rels = hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('');
+    const archivos = {
+      '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') +
+        '</Types>',
+      '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        `<sheets>${ws}</sheets></workbook>`,
+      'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}` +
+        `<Relationship Id="rId${hojas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+      'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+        '<fill><patternFill patternType="solid"><fgColor rgb="FF1D4ED8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+    };
+    hojas.forEach((h, i) => { archivos[`xl/worksheets/sheet${i + 1}.xml`] = hojaXML(h.cab, h.filas); });
+    return zip(archivos);
+  }
+
+  /** Hoja con los baremos vigentes (para que el Excel exportado sea autocontenido). */
+  function tablaBaremos() {
+    const B = VFI.store.baremos();
+    const cab = ['Prueba', 'Sexo', 'Franja edad', 'Categoría', 'Mínimo para alcanzarla', 'Nivel unificado'];
+    const filas = [];
+    Object.keys(B).forEach(id => {
+      ['M', 'F'].forEach(sx => (B[id].grupos[sx] || []).forEach(gr => B[id].categorias.forEach((c, i) =>
+        filas.push([B[id].nombre, sx === 'M' ? 'Hombre' : 'Mujer', `${gr.edadMin}-${gr.edadMax}`, c.label, gr.minimos[i], c.nivel]))));
+    });
+    return { cab, filas };
+  }
+
+  // ============================================================ Descarga
+  function descargar(contenido, nombre, tipo) {
+    const blob = contenido instanceof Blob ? contenido : new Blob([contenido], { type: tipo });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  const sello = () => VFI.calc.hoyISO();
+
+  function exportarCSV(evs, base = 'valoraciones') {
+    VFI.exportar.descargar(csv(evs), `${base}_${sello()}.csv`, 'text/csv;charset=utf-8');
+  }
+  function exportarXLSX(evs, base = 'valoraciones') {
+    const t = tabla(evs);
+    VFI.exportar.descargar(xlsx([{ nombre: 'Evaluaciones', cab: t.cab, filas: t.filas }, Object.assign({ nombre: 'Baremos' }, tablaBaremos())]),
+      `${base}_${sello()}.xlsx`);
+  }
+
+  // ======================================================= Informe / PDF
+  /**
+   * HTML del informe individual (datos, resultados, indicadores, diagnóstico,
+   * gráficos, fecha y firma del evaluador).
+   */
+  function informeHTML(ev, p, r, d) {
+    const G = VFI.graficos;
+    const lista = arr => arr && arr.length ? '<ul>' + arr.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '<p class="muted">—</p>';
+    const filaPr = r.pruebas.map(pr => `<tr><td>${esc(pr.nombre)}</td><td>${esc(pr.tiempo || '')}</td>
+      <td>${pr.valor} ${esc(pr.unidad)}</td><td>${esc(pr.franja)}${pr.fueraDeRango ? ' *' : ''}</td>
+      <td><span class="sem sem-${pr.semaforo}"></span>${esc(pr.label)}</td></tr>`).join('');
+    const dep = [['Deporte', p.deporte], ['Posición', p.posicion], ['Categoría', p.categoria], ['Club / institución', p.club],
+      ['Nivel competitivo', p.nivelCompetitivo], ['Años de experiencia', p.experiencia]].filter(x => x[1]);
+    const per = ev.perimetros ? Object.entries(ev.perimetros).filter(([, v]) => v) : [];
+    return `
+    <div class="inf">
+      <header class="inf-cab">
+        <div><h1>Informe de valoración física</h1><p>${esc(p.nombre)} · Fecha de evaluación: ${esc(ev.fecha || '')}</p></div>
+        <div class="inf-logo">VFI</div>
+      </header>
+      <section class="inf-sec inf-2col">
+        <div><h2>Datos personales</h2><table class="inf-tab">
+          <tr><th>Nombre</th><td>${esc(p.nombre)}</td></tr><tr><th>Documento</th><td>${esc(p.documento)}</td></tr>
+          <tr><th>Sexo</th><td>${p.sexo === 'F' ? 'Femenino' : 'Masculino'}</td></tr><tr><th>Edad</th><td>${r.edad ?? '—'} años</td></tr>
+          <tr><th>Fecha de nacimiento</th><td>${esc(p.fechaNacimiento)}</td></tr><tr><th>Teléfono</th><td>${esc(p.telefono)}</td></tr>
+          <tr><th>Correo</th><td>${esc(p.correo)}</td></tr><tr><th>Ciudad</th><td>${esc(p.ciudad)}</td></tr></table>
+          ${dep.length ? '<h2>Datos deportivos</h2><table class="inf-tab">' + dep.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('') + '</table>' : ''}
+        </div>
+        <div><h2>Indicadores calculados</h2><table class="inf-tab">
+          <tr><th>Peso</th><td>${esc(ev.peso)} kg</td></tr><tr><th>Estatura</th><td>${esc(ev.estatura)} cm</td></tr>
+          <tr><th>IMC</th><td>${r.imc ?? '—'} (${r.imcCat ? esc(r.imcCat.label) : '—'})</td></tr>
+          ${ev.grasa ? `<tr><th>% Grasa</th><td>${esc(ev.grasa)} %</td></tr>` : ''}
+          ${r.icc !== null ? `<tr><th>Índice cintura-cadera</th><td>${r.icc}</td></tr>` : ''}
+          ${per.map(([k, v]) => `<tr><th>Perímetro ${esc(k)}</th><td>${esc(v)} cm</td></tr>`).join('')}
+          <tr><th>Puntaje promedio</th><td>${r.promedioPuntaje ?? '—'} / 100</td></tr>
+          <tr><th>Resultado global</th><td><span class="sem sem-${r.semaforoGlobal}"></span>${esc(r.resultadoGlobal)}</td></tr>
+          <tr><th>Nivel físico</th><td>${esc(r.nivelFisico)}</td></tr></table></div>
+      </section>
+      <section class="inf-sec"><h2>Resultados de las pruebas</h2>
+        <table class="inf-tab inf-res"><thead><tr><th>Prueba</th><th>Tiempo</th><th>Resultado</th><th>Franja edad</th><th>Clasificación</th></tr></thead>
+        <tbody>${filaPr || '<tr><td colspan="5">Sin pruebas registradas</td></tr>'}</tbody></table>
+        ${r.pruebas.some(x => x.fueraDeRango) ? '<p class="muted">* Edad fuera de las franjas del baremo: se aplicó la franja más cercana.</p>' : ''}
+      </section>
+      <section class="inf-sec inf-2col inf-graf">
+        <div><h2>Radar de capacidades</h2>${G.radar(r.pruebas.map(x => ({ etiqueta: x.nombre, valor: x.puntaje })))}</div>
+        <div><h2>Puntaje por prueba</h2>${G.barras(r.pruebas.map(x => ({ etiqueta: x.nombre, valor: x.puntaje, semaforo: x.semaforo, texto: x.label })))}</div>
+      </section>
+      <section class="inf-sec inf-diag"><h2>Diagnóstico general</h2><p>${esc(d.general)}</p>
+        ${d.vacio ? '' : `
+        <h3>Resultados biométricos</h3>${lista(d.biometria)}
+        <div class="inf-2col"><div><h3>Indicadores positivos</h3>${lista(d.positivos)}</div><div><h3>Aspectos a mejorar</h3>${lista(d.mejorar)}</div></div>
+        <div class="inf-2col"><div><h3>Fortalezas físicas</h3>${lista(d.fortalezas)}</div><div><h3>Debilidades físicas</h3>${lista(d.debilidades)}</div></div>
+        <h3>Nivel de condición física</h3><p>${esc(d.nivel)}</p>
+        <h3>Recomendaciones de entrenamiento</h3>${lista(d.entrenamiento)}
+        <h3>Recomendaciones nutricionales generales</h3>${lista(d.nutricion)}
+        <h3>Recomendaciones de recuperación</h3>${lista(d.recuperacion)}
+        <h3>Conclusión</h3><p>${esc(d.conclusion)}</p>`}
+        ${ev.observaciones ? `<h3>Observaciones</h3><p>${esc(ev.observaciones)}</p>` : ''}
+      </section>
+      <footer class="inf-firma">
+        <div><div class="linea"></div><p>Firma del evaluador</p><p><strong>${esc(ev.evaluador || '')}</strong></p></div>
+        <div><p>Fecha de evaluación: <strong>${esc(ev.fecha || '')}</strong></p><p class="muted">Generado el ${new Date().toLocaleDateString('es')}</p></div>
+      </footer>
+    </div>`;
+  }
+
+  /** Abre el diálogo de impresión con el informe (Guardar como PDF). */
+  function imprimirInforme(html) {
+    const cont = document.getElementById('zona-impresion');
+    cont.innerHTML = html;
+    document.body.classList.add('imprimiendo');
+    const limpiar = () => { document.body.classList.remove('imprimiendo'); cont.innerHTML = ''; window.removeEventListener('afterprint', limpiar); };
+    window.addEventListener('afterprint', limpiar);
+    setTimeout(() => window.print(), 50);
+  }
+
+  VFI.exportar = { tabla, csv, xlsx, zip, crc32, tablaBaremos, descargar, exportarCSV, exportarXLSX, informeHTML, imprimirInforme };
+})(window.VFI = window.VFI || {});
+
+</script>
+  <script>
+/* =============================================================================
+ * APLICACIÓN (interfaz)
+ * -----------------------------------------------------------------------------
+ * Enrutador por hash y vistas:
+ *   #/panel[/evalId]        Dashboard de una evaluación (KPIs, gráficos, diagnóstico)
+ *   #/evaluar[/evalId]      Formulario de registro + valoración (nuevo o edición)
+ *   #/evaluar/p/partId      Nueva evaluación para un participante existente
+ *   #/participantes         Gestión de participantes
+ *   #/participante/partId   Ficha / edición de un participante
+ *   #/historial             Historial con búsqueda y filtros
+ *   #/comparar[/partId]     Comparación inicial vs final
+ *   #/baremos               CONFIGURACIÓN DE BAREMOS
+ *   #/datos                 Copias de seguridad, casos del Excel, borrado
+ * Toda la lógica de negocio vive en js/core; aquí solo se pinta y se valida.
+ * ========================================================================== */
+(function (VFI) {
+  'use strict';
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+  const esc = s => String(s === null || s === undefined ? '' : s)
+    .replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const S = VFI.store, C = VFI.calc, G = VFI.graficos, X = VFI.exportar;
+  const hoy = () => VFI.calc.hoyISO();
+  const vista = () => $('#vista');
+
+  // ================================================================ Utilidades
+  function toast(msg, tipo = 'ok') {
+    const t = document.createElement('div');
+    t.className = 'toast toast-' + tipo; t.textContent = msg;
+    $('#toasts').appendChild(t);
+    setTimeout(() => t.classList.add('fuera'), 2600);
+    setTimeout(() => t.remove(), 3100);
+  }
+
+  /** Confirmación modal; devuelve Promise<boolean>. */
+  function confirmar(titulo, texto, boton = 'Eliminar') {
+    const d = $('#dlg-confirmar');
+    $('#dlg-titulo').textContent = titulo; $('#dlg-texto').textContent = texto; $('#dlg-si').textContent = boton;
+    d.showModal();
+    return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'si'), { once: true }));
+  }
+
+  const semChip = (sem, txt) => `<span class="chip chip-${sem}"><i class="sem sem-${sem}"></i>${esc(txt)}</span>`;
+  const nombreSexo = s => s === 'F' ? 'Femenino' : 'Masculino';
+
+  /** Calcula una evaluación con los baremos vigentes. */
+  function calcular(ev) {
+    const p = S.participante(ev.participanteId) || {};
+    const r = C.calcularEvaluacion(ev, p, S.baremos());
+    return { p, r, d: VFI.diagnostico.generar(r, p) };
+  }
+
+  // ============================================================ Definición de campos
+  const NIVELES_COMP = ['', 'Recreativo', 'Formativo', 'Amateur', 'Semiprofesional', 'Profesional', 'Alto rendimiento'];
+  const CAMPOS_PERSONALES = [
+    { k: 'nombre', l: 'Nombre completo', t: 'text', req: true, ancho: 2 },
+    { k: 'documento', l: 'Documento de identidad', t: 'text' },
+    { k: 'sexo', l: 'Sexo', t: 'select', ops: [['M', 'Masculino'], ['F', 'Femenino']], req: true },
+    { k: 'fechaNacimiento', l: 'Fecha de nacimiento', t: 'date' },
+    { k: 'telefono', l: 'Teléfono', t: 'tel' },
+    { k: 'correo', l: 'Correo electrónico', t: 'email' },
+    { k: 'ciudad', l: 'Ciudad', t: 'text' }
+  ];
+  const CAMPOS_DEPORTIVOS = [
+    { k: 'deporte', l: 'Deporte', t: 'text' }, { k: 'posicion', l: 'Posición', t: 'text' },
+    { k: 'categoria', l: 'Categoría', t: 'text' }, { k: 'club', l: 'Club o institución', t: 'text' },
+    { k: 'nivelCompetitivo', l: 'Nivel competitivo', t: 'select', ops: NIVELES_COMP.map(n => [n, n || '—']) },
+    { k: 'experiencia', l: 'Años de experiencia', t: 'number', min: 0, max: 80 }
+  ];
+  const PERIMETROS = ['cintura', 'cadera', 'pecho', 'brazo', 'muslo', 'pantorrilla'];
+
+  /** Pinta un campo de formulario genérico. */
+  function campo(c, valor, pref = '') {
+    const id = pref + c.k, v = valor === undefined || valor === null ? '' : valor;
+    const req = c.req ? ' required' : '';
+    let input;
+    if (c.t === 'select') {
+      input = `<select id="${id}" name="${c.k}"${req}>` + c.ops.map(([val, txt]) =>
+        `<option value="${esc(val)}"${String(v) === String(val) ? ' selected' : ''}>${esc(txt)}</option>`).join('') + '</select>';
+    } else if (c.t === 'textarea') {
+      input = `<textarea id="${id}" name="${c.k}" rows="3">${esc(v)}</textarea>`;
+    } else {
+      const lim = (c.min !== undefined ? ` min="${c.min}"` : '') + (c.max !== undefined ? ` max="${c.max}"` : '') +
+        (c.step ? ` step="${c.step}"` : (c.t === 'number' ? ' step="any"' : ''));
+      input = `<input id="${id}" name="${c.k}" type="${c.t}" value="${esc(v)}"${lim}${req}${c.ro ? ' readonly' : ''}${c.ph ? ` placeholder="${esc(c.ph)}"` : ''}>`;
+    }
+    return `<label class="campo${c.ancho === 2 ? ' ancho-2' : ''}"><span>${esc(c.l)}${c.req ? ' *' : ''}</span>${input}<small class="error" data-error="${c.k}"></small></label>`;
+  }
+
+  // ===================================================================== Router
+  const RUTAS = {
+    panel: vistaPanel, evaluar: vistaEvaluar, participantes: vistaParticipantes, participante: vistaParticipante,
+    historial: vistaHistorial, comparar: vistaComparar, baremos: vistaBaremos, datos: vistaDatos
+  };
+
+  function navegar() {
+    const partes = (location.hash.replace(/^#\/?/, '') || 'panel').split('/');
+    const ruta = RUTAS[partes[0]] ? partes[0] : 'panel';
+    $$('.lateral a').forEach(a => a.classList.toggle('activa', a.dataset.ruta === ruta ||
+      (ruta === 'participante' && a.dataset.ruta === 'participantes')));
+    document.body.classList.remove('menu-abierto');
+    RUTAS[ruta](partes.slice(1));
+    vista().focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+
+  // ====================================================================== PANEL
+  function vistaPanel([evalId]) {
+    const evs = S.evaluaciones();
+    if (!evs.length) {
+      vista().innerHTML = `<section class="vacio-grande"><h1>Bienvenido</h1>
+        <p>Aún no hay evaluaciones. Registre la primera o cargue los dos casos de la plantilla Excel para ver el sistema funcionando.</p>
+        <div class="fila-btn centro"><a class="btn btn-prim" href="#/evaluar">➕ Nueva evaluación</a>
+        <button class="btn" id="btn-demo">Cargar casos del Excel</button></div></section>`;
+      $('#btn-demo').onclick = () => { cargarCasosExcel(); navegar(); };
+      return;
+    }
+    // Evaluación por defecto: la más reciente
+    let ev = evalId && S.evaluacion(evalId);
+    if (!ev) ev = evs.slice().sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '') || (b.modificado || '').localeCompare(a.modificado || ''))[0];
+    const { p, r, d } = calcular(ev);
+    const historia = S.evaluacionesDe(ev.participanteId);
+
+    const opsPart = S.participantes().slice().sort((a, b) => a.nombre.localeCompare(b.nombre))
+      .map(x => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('');
+    const opsEv = historia.map(e => `<option value="${e.id}"${e.id === ev.id ? ' selected' : ''}>${esc(e.fecha)}</option>`).join('');
+
+    const kpi = (t, v, sub, sem) => `<div class="kpi ${sem ? 'kpi-' + sem : ''}"><span class="kpi-t">${t}</span>
+      <strong class="kpi-v">${esc(v)}</strong><span class="kpi-s">${sub}</span></div>`;
+
+    // Evolución histórica (puntaje 0-100 por prueba + global)
+    const B = S.baremos();
+    const calcHist = historia.map(e => C.calcularEvaluacion(e, p, B));
+    const series = Object.keys(B).map((id, i) => ({ nombre: B[id].nombre, color: VFI.PALETA[i % VFI.PALETA.length],
+      valores: calcHist.map(h => { const x = h.pruebas.find(q => q.id === id); return x ? x.puntaje : null; }) }))
+      .filter(s => s.valores.some(v => v !== null));
+    series.unshift({ nombre: 'Global', color: 'var(--texto)', grueso: true, valores: calcHist.map(h => h.promedioPuntaje) });
+    const anterior = historia.indexOf(ev) > 0 ? calcHist[historia.indexOf(ev) - 1] : null;
+    const radarB = anterior ? r.pruebas.map(pr => { const x = anterior.pruebas.find(q => q.id === pr.id); return { etiqueta: pr.nombre, valor: x ? x.puntaje : 0 }; }) : null;
+
+    const lista = (arr, vacio = '—') => arr && arr.length ? '<ul>' + arr.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : `<p class="muted">${vacio}</p>`;
+
+    vista().innerHTML = `
+      <div class="cab-vista">
+        <div><h1>${esc(p.nombre)}</h1><p class="muted">${nombreSexo(p.sexo)} · ${r.edad ?? '—'} años · Evaluación del ${esc(ev.fecha)}${ev.evaluador ? ' · Evaluador: ' + esc(ev.evaluador) : ''}</p></div>
+        <div class="selector-panel">
+          <label class="campo"><span>Participante</span><select id="sel-part">${opsPart}</select></label>
+          <label class="campo"><span>Evaluación</span><select id="sel-ev">${opsEv}</select></label>
+        </div>
+      </div>
+      <div class="fila-btn">
+        <a class="btn" href="#/evaluar/${ev.id}">✏️ Editar</a>
+        <a class="btn" href="#/evaluar/p/${p.id}">➕ Nueva evaluación</a>
+        ${historia.length > 1 ? `<a class="btn" href="#/comparar/${p.id}">⚖️ Comparar</a>` : ''}
+        <span class="separador"></span>
+        <button class="btn btn-prim" id="btn-pdf">📄 PDF</button>
+        <button class="btn" id="btn-csv">CSV</button>
+        <button class="btn" id="btn-xlsx">Excel</button>
+      </div>
+
+      <section class="kpis">
+        ${kpi('IMC', r.imc ?? '—', 'kg/m²', r.imcCat ? C.semaforo(r.imcCat.nivel) : '')}
+        ${kpi('Clasificación IMC', r.imcCat ? r.imcCat.label : '—', 'OMS', r.imcCat ? C.semaforo(r.imcCat.nivel) : '')}
+        ${kpi('Resultado global', r.resultadoGlobal, 'escala de 6 niveles', r.semaforoGlobal)}
+        ${kpi('Promedio de pruebas', r.promedioPuntaje === null ? '—' : r.promedioPuntaje + '/100', `${r.pruebas.length} prueba(s)`, r.semaforoGlobal)}
+        ${kpi('Nivel físico', r.nivelFisico, anterior ? `anterior: ${esc(anterior.nivelFisico)}` : 'primera evaluación', r.semaforoGlobal)}
+      </section>
+
+      <section class="tarjeta">
+        <h2>Resultados según el baremo</h2>
+        <div class="tabla-scroll"><table class="tabla">
+          <thead><tr><th>Prueba</th><th>Tiempo</th><th>Resultado</th><th>Franja</th><th>Clasificación</th><th>Puntaje</th></tr></thead>
+          <tbody>${r.pruebas.map(pr => `<tr><td>${esc(pr.nombre)}</td><td>${esc(pr.tiempo || '—')}</td>
+            <td><strong>${pr.valor}</strong> ${esc(pr.unidad)}</td><td>${esc(pr.franja)}${pr.fueraDeRango ? ' <span title="Edad fuera de las franjas: se aplicó la más cercana">⚠️</span>' : ''}</td>
+            <td>${semChip(pr.semaforo, pr.label)}</td><td>${pr.puntaje}</td></tr>`).join('') ||
+            '<tr><td colspan="6" class="muted">No se registraron pruebas en esta evaluación.</td></tr>'}</tbody></table></div>
+        <p class="leyenda-sem"><span>🟢 Excelente / bueno</span><span>🟡 Moderado</span><span>🔴 Deficiente</span></p>
+      </section>
+
+      <section class="rejilla-2">
+        <div class="tarjeta"><h2>Radar de capacidades físicas</h2>${G.radar(r.pruebas.map(x => ({ etiqueta: x.nombre, valor: x.puntaje })), radarB, { etiquetaA: ev.fecha, etiquetaB: 'Evaluación anterior' })}</div>
+        <div class="tarjeta"><h2>Barras comparativas</h2>${G.barras(r.pruebas.map(x => ({ etiqueta: x.nombre, valor: x.puntaje, semaforo: x.semaforo, texto: `${x.label} (${x.puntaje})` })))}</div>
+      </section>
+
+      <section class="tarjeta"><h2>Evolución histórica (puntaje 0-100)</h2>${G.lineas(historia.map(e => e.fecha), series)}</section>
+
+      <section class="tarjeta diag">
+        <h2>Diagnóstico automático</h2>
+        <h3>Diagnóstico general</h3><p>${esc(d.general)}</p>
+        ${d.vacio ? '' : `
+        <h3>Resultados biométricos</h3>${lista(d.biometria)}
+        <div class="rejilla-2 interna">
+          <div class="caja caja-verde"><h3>Indicadores positivos</h3>${lista(d.positivos, 'Sin indicadores destacados todavía.')}</div>
+          <div class="caja caja-ambar"><h3>Aspectos a mejorar</h3>${lista(d.mejorar, 'Ninguno.')}</div>
+          <div class="caja caja-verde"><h3>Fortalezas físicas</h3>${lista(d.fortalezas, 'Aún no hay capacidades en nivel bueno o superior.')}</div>
+          <div class="caja caja-rojo"><h3>Debilidades físicas</h3>${lista(d.debilidades, 'No se detectan capacidades deficientes.')}</div>
+        </div>
+        <h3>Nivel de condición física</h3><p>${esc(d.nivel)}</p>
+        <h3>Recomendaciones de entrenamiento</h3>${lista(d.entrenamiento)}
+        <h3>Recomendaciones nutricionales generales</h3>${lista(d.nutricion)}
+        <h3>Recomendaciones de recuperación</h3>${lista(d.recuperacion)}
+        <h3>Conclusión general</h3><p>${esc(d.conclusion)}</p>`}
+        ${ev.observaciones ? `<h3>Observaciones</h3><p>${esc(ev.observaciones)}</p>` : ''}
+      </section>`;
+
+    $('#sel-part').onchange = e => {
+      const h = S.evaluacionesDe(e.target.value);
+      location.hash = h.length ? '#/panel/' + h[h.length - 1].id : '#/evaluar/p/' + e.target.value;
+    };
+    $('#sel-ev').onchange = e => { location.hash = '#/panel/' + e.target.value; };
+    $('#btn-pdf').onclick = () => X.imprimirInforme(X.informeHTML(ev, p, r, d));
+    const base = 'valoracion_' + (p.nombre || 'participante').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_');
+    $('#btn-csv').onclick = () => X.exportarCSV([ev], base);
+    $('#btn-xlsx').onclick = () => X.exportarXLSX([ev], base);
+  }
+
+  // =================================================================== EVALUAR
+  /**
+   * Formulario de registro del participante + valoración.
+   * args: [] nueva · [evalId] edición · ['p', partId] nueva para participante existente
+   */
+  function vistaEvaluar(args) {
+    const B = S.baremos();
+    let ev = null, p = null;
+    if (args[0] === 'p') p = S.participante(args[1]);
+    else if (args[0]) { ev = S.evaluacion(args[0]); if (ev) p = S.participante(ev.participanteId); }
+    const editando = !!ev;
+    ev = ev ? S.clonar(ev) : { fecha: hoy(), resultados: {}, perimetros: {}, evaluador: S.ajustes().evaluador || '' };
+    p = p ? S.clonar(p) : { sexo: 'M' };
+
+    // Precarga peso/estatura de la última evaluación del participante
+    if (!editando && p.id) {
+      const h = S.evaluacionesDe(p.id); const u = h[h.length - 1];
+      if (u) { ev.estatura = u.estatura; ev.peso = u.peso; }
+    }
+
+    const opsPart = '<option value="">— Nuevo participante —</option>' + S.participantes().slice()
+      .sort((a, b) => a.nombre.localeCompare(b.nombre))
+      .map(x => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nombre)}${x.documento ? ' · ' + esc(x.documento) : ''}</option>`).join('');
+
+    const filasPruebas = Object.keys(B).map(id => {
+      const pr = B[id], res = ev.resultados[id] || {};
+      const esTiempo = pr.tipo === 'tiempo';
+      return `<div class="prueba" data-prueba="${esc(id)}">
+        <div class="prueba-nom"><strong>${esc(pr.nombre)}</strong><small>${esc(pr.capacidad || '')}</small></div>
+        ${esTiempo ? '<div class="campo"><span>Tiempo de prueba</span><input disabled value="Hasta el fallo"></div>' :
+          `<label class="campo"><span>Tiempo de prueba</span><input name="tiempo" value="${esc(res.tiempo !== undefined ? res.tiempo : pr.tiempoDefecto)}"></label>`}
+        <label class="campo"><span>${esTiempo ? 'Tiempo sostenido (s)' : 'Repeticiones'}</span>
+          <input name="valor" type="number" min="0" max="${esTiempo ? 3600 : 1000}" step="${esTiempo ? 'any' : '1'}" inputmode="numeric" value="${esc(res.valor ?? '')}"></label>
+        <div class="prueba-res" data-res="${esc(id)}"><span class="muted">—</span></div>
+      </div>`;
+    }).join('');
+
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>${editando ? 'Editar evaluación' : 'Nueva evaluación'}</h1>
+        <p class="muted">Los campos con * son obligatorios. El IMC y las clasificaciones se calculan al escribir.</p></div></div>
+      <form id="form-ev" novalidate>
+        <section class="tarjeta">
+          <h2>1. Datos personales</h2>
+          ${editando ? '' : `<label class="campo ancho-2"><span>Participante</span><select id="sel-participante">${opsPart}</select></label>`}
+          <div class="rejilla-campos" id="campos-personales">${CAMPOS_PERSONALES.map(c => campo(c, p[c.k], 'p_')).join('')}</div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>2. Datos de la evaluación y antropometría</h2>
+          <div class="rejilla-campos">
+            ${campo({ k: 'fecha', l: 'Fecha de evaluación', t: 'date', req: true }, ev.fecha, 'e_')}
+            ${campo({ k: 'edad', l: 'Edad (años)', t: 'number', min: 5, max: 110, step: 1 }, ev.edad, 'e_')}
+            ${campo({ k: 'peso', l: 'Peso (kg)', t: 'number', req: true, min: 20, max: 300 }, C.aNumero(ev.peso), 'e_')}
+            ${campo({ k: 'estatura', l: 'Estatura (cm)', t: 'number', req: true, min: 100, max: 250 }, C.aNumero(ev.estatura), 'e_')}
+            <div class="campo calc"><span>Índice de masa corporal</span><output id="out-imc">—</output></div>
+            ${campo({ k: 'grasa', l: 'Porcentaje de grasa (%)', t: 'number', min: 2, max: 70 }, ev.grasa, 'e_')}
+          </div>
+          <details class="plegable"${PERIMETROS.some(k => ev.perimetros && ev.perimetros[k]) ? ' open' : ''}>
+            <summary>Perímetros corporales (opcional, cm)</summary>
+            <div class="rejilla-campos">${PERIMETROS.map(k => campo({ k, l: k[0].toUpperCase() + k.slice(1), t: 'number', min: 5, max: 250 }, ev.perimetros && ev.perimetros[k], 'per_')).join('')}
+            <div class="campo calc"><span>Índice cintura-cadera</span><output id="out-icc">—</output></div></div>
+          </details>
+        </section>
+
+        <section class="tarjeta">
+          <details class="plegable"${CAMPOS_DEPORTIVOS.some(c => p[c.k]) ? ' open' : ''}>
+            <summary><h2 class="inline">3. Datos deportivos (opcional)</h2></summary>
+            <div class="rejilla-campos">${CAMPOS_DEPORTIVOS.map(c => campo(c, p[c.k], 'd_')).join('')}</div>
+          </details>
+        </section>
+
+        <section class="tarjeta">
+          <h2>4. Valoración física</h2>
+          <p class="muted">Deje vacía una prueba si no se realizó. La clasificación usa el sexo y la edad del participante.</p>
+          <div class="pruebas">${filasPruebas}</div>
+          <div class="resumen-vivo" id="resumen-vivo"></div>
+        </section>
+
+        <section class="tarjeta">
+          <h2>5. Observaciones y evaluador</h2>
+          <div class="rejilla-campos">
+            ${campo({ k: 'observaciones', l: 'Observaciones', t: 'textarea', ancho: 2 }, ev.observaciones, 'e_')}
+            ${campo({ k: 'evaluador', l: 'Evaluador (firma del informe)', t: 'text' }, ev.evaluador, 'e_')}
+          </div>
+        </section>
+
+        <div class="fila-btn barra-guardar">
+          <a class="btn" href="${editando ? '#/panel/' + ev.id : '#/panel'}">Cancelar</a>
+          <button class="btn btn-prim" type="submit">💾 Guardar evaluación</button>
+        </div>
+      </form>`;
+
+    const form = $('#form-ev');
+    const val = id => { const el = $('#' + id); return el ? el.value.trim() : ''; };
+
+    /** Lee el formulario y lo convierte en {p, ev}. */
+    function leer() {
+      const np = Object.assign({}, p);
+      CAMPOS_PERSONALES.concat(CAMPOS_DEPORTIVOS).forEach(c => {
+        const pref = CAMPOS_PERSONALES.includes(c) ? 'p_' : 'd_';
+        np[c.k] = val(pref + c.k);
+      });
+      const ne = Object.assign({}, ev, {
+        fecha: val('e_fecha'), peso: C.aNumero(val('e_peso')), estatura: C.aNumero(val('e_estatura')),
+        grasa: C.aNumero(val('e_grasa')), observaciones: val('e_observaciones'), evaluador: val('e_evaluador'),
+        perimetros: {}, resultados: {}
+      });
+      // Edad: si hay fecha de nacimiento se calcula; si no, se toma la manual
+      const edadAuto = C.calcularEdad(np.fechaNacimiento, ne.fecha);
+      ne.edad = edadAuto === null ? C.aNumero(val('e_edad')) : null;
+      PERIMETROS.forEach(k => { const v = C.aNumero(val('per_' + k)); if (v !== null) ne.perimetros[k] = v; });
+      $$('.prueba', form).forEach(el => {
+        const id = el.dataset.prueba, v = C.aNumero($('[name=valor]', el).value);
+        if (v !== null) ne.resultados[id] = { valor: v, tiempo: $('[name=tiempo]', el) ? $('[name=tiempo]', el).value.trim() : '' };
+      });
+      return { np, ne, edadAuto };
+    }
+
+    /** Recalcula y muestra IMC, edad y clasificaciones en vivo. */
+    function refrescar() {
+      const { np, ne, edadAuto } = leer();
+      const edadInp = $('#e_edad');
+      if (edadAuto !== null) { edadInp.value = edadAuto; edadInp.readOnly = true; edadInp.title = 'Calculada con la fecha de nacimiento'; }
+      else { edadInp.readOnly = false; edadInp.title = ''; }
+      const r = C.calcularEvaluacion(ne, np, B);
+      $('#out-imc').innerHTML = r.imc === null ? '—' : `${r.imc} · ${semChip(C.semaforo(r.imcCat.nivel), r.imcCat.label)}`;
+      $('#out-icc').textContent = r.icc === null ? '—' : r.icc;
+      Object.keys(B).forEach(id => {
+        const pr = r.pruebas.find(x => x.id === id), cel = $(`[data-res="${CSS.escape(id)}"]`);
+        cel.innerHTML = pr ? semChip(pr.semaforo, pr.label) + `<small>franja ${esc(pr.franja)}${pr.fueraDeRango ? ' ⚠️' : ''}</small>` : '<span class="muted">—</span>';
+      });
+      $('#resumen-vivo').innerHTML = r.pruebas.length ?
+        `Resultado global: ${semChip(r.semaforoGlobal, r.resultadoGlobal)} · Promedio ${r.promedioPuntaje}/100 · Nivel físico: <strong>${esc(r.nivelFisico)}</strong>` : '';
+    }
+
+    /** Validación de datos; devuelve true si todo es correcto. */
+    function validar() {
+      $$('.error', form).forEach(e => { e.textContent = ''; });
+      $$('.invalido', form).forEach(e => e.classList.remove('invalido'));
+      let ok = true;
+      const err = (id, msg) => {
+        ok = false; const el = $('#' + id);
+        if (el) { el.classList.add('invalido'); const s = el.parentElement.querySelector('.error'); if (s) s.textContent = msg; }
+      };
+      const { np, ne, edadAuto } = leer();
+      if (!np.nombre) err('p_nombre', 'Indique el nombre.');
+      if (np.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(np.correo)) err('p_correo', 'Correo no válido.');
+      if (np.fechaNacimiento && ne.fecha && np.fechaNacimiento > ne.fecha) err('p_fechaNacimiento', 'Posterior a la evaluación.');
+      if (!ne.fecha) err('e_fecha', 'Indique la fecha.');
+      if (edadAuto === null && (ne.edad === null || ne.edad < 5 || ne.edad > 110)) err('e_edad', 'Indique la edad (5-110) o la fecha de nacimiento.');
+      if (ne.peso === null || ne.peso < 20 || ne.peso > 300) err('e_peso', 'Peso entre 20 y 300 kg.');
+      if (ne.estatura === null || ne.estatura < 100 || ne.estatura > 250) err('e_estatura', 'Estatura entre 100 y 250 cm.');
+      if (ne.grasa !== null && (ne.grasa < 2 || ne.grasa > 70)) err('e_grasa', 'Entre 2 y 70 %.');
+      $$('.prueba [name=valor]', form).forEach(inp => {
+        const v = C.aNumero(inp.value);
+        if (inp.value !== '' && (v === null || v < 0 || v > Number(inp.max))) { ok = false; inp.classList.add('invalido'); }
+      });
+      if (!ok) toast('Revise los campos marcados.', 'error');
+      return ok;
+    }
+
+    form.addEventListener('input', refrescar);
+    const sel = $('#sel-participante');
+    if (sel) sel.onchange = () => { location.hash = sel.value ? '#/evaluar/p/' + sel.value : '#/evaluar'; };
+
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!validar()) return;
+      const { np, ne } = leer();
+      const guardado = S.guardarParticipante(np);
+      ne.participanteId = guardado.id;
+      const evG = S.guardarEvaluacion(ne);
+      if (ne.evaluador) S.guardarAjustes({ evaluador: ne.evaluador });
+      const okG = S.persistente || VFI.enNube;
+      toast(okG ? 'Evaluación guardada.' : 'Guardada solo en memoria: el navegador bloquea el almacenamiento.', okG ? 'ok' : 'error');
+      location.hash = '#/panel/' + evG.id;
+    };
+    refrescar();
+  }
+
+  // ============================================================= PARTICIPANTES
+  function vistaParticipantes() {
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Participantes</h1><p class="muted">${S.participantes().length} registrado(s)</p></div>
+        <a class="btn btn-prim" href="#/evaluar">➕ Nuevo participante</a></div>
+      <div class="tarjeta"><label class="campo"><span>Buscar participante</span>
+        <input id="buscar-part" type="search" placeholder="Nombre, documento, ciudad o deporte"></label>
+        <div id="lista-part" class="lista-tarjetas"></div></div>`;
+    const pintar = () => {
+      const q = $('#buscar-part').value.toLowerCase().trim();
+      const lista = S.participantes().filter(p => !q || [p.nombre, p.documento, p.ciudad, p.deporte].join(' ').toLowerCase().includes(q))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre));
+      $('#lista-part').innerHTML = lista.map(p => {
+        const h = S.evaluacionesDe(p.id), u = h[h.length - 1];
+        const r = u ? C.calcularEvaluacion(u, p, S.baremos()) : null;
+        return `<article class="ficha">
+          <div><h3>${esc(p.nombre)}</h3><p class="muted">${nombreSexo(p.sexo)}${p.documento ? ' · ' + esc(p.documento) : ''}${p.ciudad ? ' · ' + esc(p.ciudad) : ''}${p.deporte ? ' · ' + esc(p.deporte) : ''}</p>
+          <p>${h.length} evaluación(es)${u ? ` · última ${esc(u.fecha)} ${semChip(r.semaforoGlobal, r.resultadoGlobal)}` : ''}</p></div>
+          <div class="fila-btn">
+            ${u ? `<a class="btn btn-peq" href="#/panel/${u.id}">Ver panel</a>` : ''}
+            <a class="btn btn-peq" href="#/evaluar/p/${p.id}">Evaluar</a>
+            <a class="btn btn-peq" href="#/participante/${p.id}">Editar</a>
+            <button class="btn btn-peq btn-peligro" data-borrar="${p.id}">Eliminar</button>
+          </div></article>`;
+      }).join('') || '<p class="muted">No hay participantes que coincidan.</p>';
+      $$('[data-borrar]').forEach(b => b.onclick = async () => {
+        const p = S.participante(b.dataset.borrar);
+        if (await confirmar('Eliminar participante', `Se eliminará a ${p.nombre} y sus ${S.evaluacionesDe(p.id).length} evaluación(es). No se puede deshacer.`)) {
+          S.eliminarParticipante(p.id); toast('Participante eliminado.'); pintar();
+        }
+      });
+    };
+    $('#buscar-part').oninput = pintar;
+    pintar();
+  }
+
+  function vistaParticipante([id]) {
+    const p = S.participante(id);
+    if (!p) { location.hash = '#/participantes'; return; }
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Editar participante</h1></div></div>
+      <form id="form-part" class="tarjeta" novalidate>
+        <h2>Datos personales</h2><div class="rejilla-campos">${CAMPOS_PERSONALES.map(c => campo(c, p[c.k], 'p_')).join('')}</div>
+        <h2>Datos deportivos</h2><div class="rejilla-campos">${CAMPOS_DEPORTIVOS.map(c => campo(c, p[c.k], 'd_')).join('')}</div>
+        <div class="fila-btn"><a class="btn" href="#/participantes">Cancelar</a><button class="btn btn-prim">💾 Guardar</button></div>
+      </form>`;
+    $('#form-part').onsubmit = e => {
+      e.preventDefault();
+      const n = Object.assign({}, p);
+      CAMPOS_PERSONALES.forEach(c => { n[c.k] = $('#p_' + c.k).value.trim(); });
+      CAMPOS_DEPORTIVOS.forEach(c => { n[c.k] = $('#d_' + c.k).value.trim(); });
+      if (!n.nombre) { toast('El nombre es obligatorio.', 'error'); return; }
+      if (n.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.correo)) { toast('Correo no válido.', 'error'); return; }
+      S.guardarParticipante(n); toast('Participante actualizado.'); location.hash = '#/participantes';
+    };
+  }
+
+  // ================================================================= HISTORIAL
+  function vistaHistorial() {
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Historial de evaluaciones</h1><p class="muted" id="hist-cuenta"></p></div>
+        <div class="fila-btn"><button class="btn" id="h-csv">Exportar CSV</button><button class="btn" id="h-xlsx">Exportar Excel</button></div></div>
+      <section class="tarjeta filtros">
+        <label class="campo"><span>Buscar participante</span><input id="f-q" type="search" placeholder="Nombre o documento"></label>
+        <label class="campo"><span>Desde</span><input id="f-desde" type="date"></label>
+        <label class="campo"><span>Hasta</span><input id="f-hasta" type="date"></label>
+        <label class="campo"><span>Sexo</span><select id="f-sexo"><option value="">Todos</option><option value="M">Masculino</option><option value="F">Femenino</option></select></label>
+        <label class="campo"><span>Edad mín.</span><input id="f-emin" type="number" min="0" max="120"></label>
+        <label class="campo"><span>Edad máx.</span><input id="f-emax" type="number" min="0" max="120"></label>
+        <button class="btn btn-peq" id="f-limpiar" type="button">Limpiar filtros</button>
+      </section>
+      <section class="tarjeta"><div class="tabla-scroll"><table class="tabla">
+        <thead><tr><th>Fecha</th><th>Participante</th><th>Sexo</th><th>Edad</th><th>IMC</th><th>Resultado global</th><th>Nivel</th><th>Acciones</th></tr></thead>
+        <tbody id="hist-cuerpo"></tbody></table></div></section>`;
+
+    let filtradas = [];
+    const pintar = () => {
+      const q = $('#f-q').value.toLowerCase().trim(), desde = $('#f-desde').value, hasta = $('#f-hasta').value;
+      const sexo = $('#f-sexo').value, emin = C.aNumero($('#f-emin').value), emax = C.aNumero($('#f-emax').value);
+      const B = S.baremos();
+      const filas = S.evaluaciones().map(ev => {
+        const p = S.participante(ev.participanteId) || {};
+        return { ev, p, r: C.calcularEvaluacion(ev, p, B) };
+      }).filter(({ ev, p, r }) =>
+        (!q || [p.nombre, p.documento].join(' ').toLowerCase().includes(q)) &&
+        (!desde || ev.fecha >= desde) && (!hasta || ev.fecha <= hasta) && (!sexo || p.sexo === sexo) &&
+        (emin === null || (r.edad !== null && r.edad >= emin)) && (emax === null || (r.edad !== null && r.edad <= emax)))
+        .sort((a, b) => (b.ev.fecha || '').localeCompare(a.ev.fecha || ''));
+      filtradas = filas.map(f => f.ev);
+      $('#hist-cuenta').textContent = `${filas.length} de ${S.evaluaciones().length} evaluación(es)`;
+      $('#hist-cuerpo').innerHTML = filas.map(({ ev, p, r }) => `<tr>
+        <td>${esc(ev.fecha)}</td><td><a href="#/panel/${ev.id}">${esc(p.nombre)}</a></td><td>${p.sexo === 'F' ? 'F' : 'M'}</td>
+        <td>${r.edad ?? '—'}</td><td>${r.imc ?? '—'}</td><td>${semChip(r.semaforoGlobal, r.resultadoGlobal)}</td><td>${esc(r.nivelFisico)}</td>
+        <td class="acciones"><a class="btn btn-peq" href="#/panel/${ev.id}" title="Ver">👁️</a>
+          <a class="btn btn-peq" href="#/evaluar/${ev.id}" title="Editar">✏️</a>
+          <button class="btn btn-peq" data-dup="${ev.id}" title="Duplicar">⧉</button>
+          <button class="btn btn-peq btn-peligro" data-del="${ev.id}" title="Eliminar">🗑️</button></td></tr>`).join('') ||
+        '<tr><td colspan="8" class="muted">No hay evaluaciones con esos filtros.</td></tr>';
+      $$('[data-dup]').forEach(b => b.onclick = () => { const c = S.duplicarEvaluacion(b.dataset.dup); toast('Evaluación duplicada con fecha de hoy.'); location.hash = '#/evaluar/' + c.id; });
+      $$('[data-del]').forEach(b => b.onclick = async () => {
+        if (await confirmar('Eliminar evaluación', 'La evaluación se eliminará de forma permanente.')) { S.eliminarEvaluacion(b.dataset.del); toast('Evaluación eliminada.'); pintar(); }
+      });
+    };
+    $$('.filtros input, .filtros select').forEach(el => el.addEventListener('input', pintar));
+    $('#f-limpiar').onclick = () => { $$('.filtros input, .filtros select').forEach(el => { el.value = ''; }); pintar(); };
+    $('#h-csv').onclick = () => filtradas.length ? X.exportarCSV(filtradas) : toast('No hay evaluaciones para exportar.', 'error');
+    $('#h-xlsx').onclick = () => filtradas.length ? X.exportarXLSX(filtradas) : toast('No hay evaluaciones para exportar.', 'error');
+    pintar();
+  }
+
+  // ================================================================== COMPARAR
+  function vistaComparar([partId]) {
+    const conVarias = S.participantes().filter(p => S.evaluacionesDe(p.id).length >= 2).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    if (!conVarias.length) {
+      vista().innerHTML = `<div class="cab-vista"><div><h1>Comparar evaluaciones</h1></div></div>
+        <section class="tarjeta"><p>Para comparar se necesitan al menos dos evaluaciones del mismo participante.
+        Registre una nueva evaluación o duplique una existente desde el historial.</p></section>`;
+      return;
+    }
+    const p = conVarias.find(x => x.id === partId) || conVarias[0];
+    const h = S.evaluacionesDe(p.id);
+    const ops = sel => h.map(e => `<option value="${e.id}"${e.id === sel ? ' selected' : ''}>${esc(e.fecha)}</option>`).join('');
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Comparar evaluaciones</h1><p class="muted">Evaluación inicial vs evaluación final</p></div></div>
+      <section class="tarjeta filtros">
+        <label class="campo"><span>Participante</span><select id="c-part">${conVarias.map(x => `<option value="${x.id}"${x.id === p.id ? ' selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+        <label class="campo"><span>Evaluación inicial</span><select id="c-a">${ops(h[0].id)}</select></label>
+        <label class="campo"><span>Evaluación final</span><select id="c-b">${ops(h[h.length - 1].id)}</select></label>
+      </section>
+      <div id="c-res"></div>`;
+
+    const pintar = () => {
+      const B = S.baremos();
+      const ea = S.evaluacion($('#c-a').value), eb = S.evaluacion($('#c-b').value);
+      const ra = C.calcularEvaluacion(ea, p, B), rb = C.calcularEvaluacion(eb, p, B);
+      /** Fila de comparación. mayorEsMejor=false para IMC (depende) -> se indica sin juicio. */
+      const fila = (nombre, a, b, unidad, mayorEsMejor = true, catA = '', catB = '') => {
+        const df = C.diferencia(a, b);
+        let juicio = '—', cls = '';
+        if (df) {
+          if (df.abs === 0) { juicio = 'Sin cambios'; cls = 'igual'; }
+          else if (mayorEsMejor === null) { juicio = df.abs > 0 ? 'Aumento' : 'Descenso'; cls = 'neutro'; }
+          else { const mejora = (df.abs > 0) === mayorEsMejor; juicio = mejora ? 'Mejoría' : 'Deterioro'; cls = mejora ? 'mejora' : 'deterioro'; }
+        }
+        return `<tr><td>${esc(nombre)}</td><td>${a ?? '—'} ${a !== null && a !== undefined ? esc(unidad) : ''}${catA ? `<br><small>${esc(catA)}</small>` : ''}</td>
+          <td>${b ?? '—'} ${b !== null && b !== undefined ? esc(unidad) : ''}${catB ? `<br><small>${esc(catB)}</small>` : ''}</td>
+          <td>${df ? (df.abs > 0 ? '+' : '') + df.abs : '—'}</td><td>${df && df.pct !== null ? (df.pct > 0 ? '+' : '') + df.pct + ' %' : '—'}</td>
+          <td>${df ? { sube: '▲', baja: '▼', igual: '＝' }[df.tendencia] : '—'}</td><td><span class="juicio ${cls}">${juicio}</span></td></tr>`;
+      };
+      // IMC: mejora si se acerca al rango normal (18.5-24.9)
+      const distNormal = v => v === null ? null : v < 18.5 ? 18.5 - v : v > 24.9 ? v - 24.9 : 0;
+      const imcMejora = (ra.imc !== null && rb.imc !== null && distNormal(ra.imc) !== distNormal(rb.imc))
+        ? (distNormal(rb.imc) < distNormal(ra.imc)) === (rb.imc > ra.imc) : null;
+
+      const ids = Object.keys(B).filter(id => ra.pruebas.some(x => x.id === id) || rb.pruebas.some(x => x.id === id));
+      const filas = ids.map(id => {
+        const a = ra.pruebas.find(x => x.id === id), b = rb.pruebas.find(x => x.id === id);
+        return fila(B[id].nombre, a ? a.valor : null, b ? b.valor : null, B[id].unidad, true, a && a.label, b && b.label);
+      }).join('');
+      const comunes = ids.filter(id => ra.pruebas.some(x => x.id === id) && rb.pruebas.some(x => x.id === id));
+      $('#c-res').innerHTML = `
+        <section class="tarjeta"><h2>Tabla comparativa</h2><div class="tabla-scroll"><table class="tabla">
+          <thead><tr><th>Indicador</th><th>Inicial (${esc(ea.fecha)})</th><th>Final (${esc(eb.fecha)})</th><th>Dif. absoluta</th><th>Dif. %</th><th>Tendencia</th><th>Resultado</th></tr></thead>
+          <tbody>${fila('Peso', C.aNumero(ea.peso), C.aNumero(eb.peso), 'kg', null)}
+          ${fila('IMC', ra.imc, rb.imc, '', imcMejora, ra.imcCat && ra.imcCat.label, rb.imcCat && rb.imcCat.label)}
+          ${filas}
+          ${fila('Puntaje global', ra.promedioPuntaje, rb.promedioPuntaje, '/100', true, ra.resultadoGlobal, rb.resultadoGlobal)}</tbody></table></div></section>
+        <section class="rejilla-2">
+          <div class="tarjeta"><h2>Gráfico comparativo (resultados)</h2>${G.barrasAgrupadas(comunes.map(id => ({ etiqueta: B[id].nombre,
+            a: ra.pruebas.find(x => x.id === id).valor, b: rb.pruebas.find(x => x.id === id).valor })), 'Inicial ' + ea.fecha, 'Final ' + eb.fecha)}</div>
+          <div class="tarjeta"><h2>Radar pre-post (puntaje)</h2>${G.radar(comunes.map(id => ({ etiqueta: B[id].nombre, valor: rb.pruebas.find(x => x.id === id).puntaje })),
+            comunes.map(id => ({ etiqueta: B[id].nombre, valor: ra.pruebas.find(x => x.id === id).puntaje })), { etiquetaA: 'Final', etiquetaB: 'Inicial' })}</div>
+        </section>`;
+    };
+    $('#c-part').onchange = e => { location.hash = '#/comparar/' + e.target.value; };
+    $('#c-a').onchange = pintar; $('#c-b').onchange = pintar;
+    pintar();
+  }
+
+  // =================================================== CONFIGURACIÓN DE BAREMOS
+  function vistaBaremos() {
+    let B = S.clonar(S.baremos());
+    const ids = Object.keys(B);
+    let actual = ids[0];
+
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Configuración de baremos</h1>
+        <p class="muted">Cada celda es el <strong>mínimo</strong> necesario para alcanzar la categoría.
+        ${S.exportarTodo().baremos ? '<span class="chip chip-ambar">Baremos personalizados activos</span>' : '<span class="chip chip-verde">Baremos originales del Excel</span>'}</p></div>
+        <div class="fila-btn"><button class="btn" id="b-exp">Exportar JSON</button>
+          <label class="btn">Importar JSON<input type="file" id="b-imp" accept="application/json,.json" hidden></label>
+          <button class="btn btn-peligro" id="b-reset">Restaurar originales</button></div></div>
+      <div class="pestanas" id="b-tabs">${ids.map(id => `<button data-tab="${esc(id)}">${esc(B[id].nombre)}</button>`).join('')}<button data-tab="__json">{ } Avanzado / nueva prueba</button></div>
+      <section class="tarjeta" id="b-editor"></section>`;
+
+    function editorPrueba(id) {
+      const pr = B[id];
+      const tablaSexo = sx => {
+        const grupos = pr.grupos[sx] || [];
+        return `<h3>${sx === 'M' ? 'Hombres' : 'Mujeres'}</h3><div class="tabla-scroll"><table class="tabla tabla-baremo">
+          <thead><tr><th>Categoría</th><th>Nivel</th>${grupos.map((g, gi) => `<th><input class="mini" data-sx="${sx}" data-g="${gi}" data-campo="edadMin" type="number" value="${g.edadMin}">–<input class="mini" data-sx="${sx}" data-g="${gi}" data-campo="edadMax" type="number" value="${g.edadMax}"> años</th>`).join('')}</tr></thead>
+          <tbody>${pr.categorias.map((c, ci) => `<tr><td>${esc(c.label)}</td><td>${c.nivel}</td>${grupos.map((g, gi) =>
+            `<td><input class="mini" type="number" step="any" data-sx="${sx}" data-g="${gi}" data-c="${ci}" value="${g.minimos[ci]}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      };
+      $('#b-editor').innerHTML = `
+        <div class="rejilla-campos">
+          <label class="campo"><span>Nombre</span><input id="bp-nombre" value="${esc(pr.nombre)}"></label>
+          <label class="campo"><span>Unidad</span><input id="bp-unidad" value="${esc(pr.unidad)}"></label>
+          <label class="campo"><span>Tiempo por defecto</span><input id="bp-tiempo" value="${esc(pr.tiempoDefecto || '')}"></label>
+          <label class="campo"><span>Zona</span><select id="bp-zona">${['superior', 'inferior', 'core', 'cardio'].map(z => `<option${z === pr.zona ? ' selected' : ''}>${z}</option>`).join('')}</select></label>
+        </div>
+        <p class="muted">Fuente: ${esc(pr.fuente || '—')}${pr.nota ? `<br>⚠️ ${esc(pr.nota)}` : ''}</p>
+        ${tablaSexo('M')}${tablaSexo('F')}
+        <div class="fila-btn"><button class="btn btn-prim" id="b-guardar">💾 Guardar baremo</button></div>`;
+      $('#b-guardar').onclick = () => {
+        pr.nombre = $('#bp-nombre').value.trim() || pr.nombre; pr.unidad = $('#bp-unidad').value.trim();
+        pr.tiempoDefecto = $('#bp-tiempo').value.trim(); pr.zona = $('#bp-zona').value;
+        let error = '';
+        $$('#b-editor input[data-sx]').forEach(inp => {
+          const g = pr.grupos[inp.dataset.sx][inp.dataset.g], v = C.aNumero(inp.value);
+          if (v === null) { error = 'Hay celdas vacías o no numéricas.'; return; }
+          if (inp.dataset.c !== undefined) g.minimos[inp.dataset.c] = v; else g[inp.dataset.campo] = v;
+        });
+        ['M', 'F'].forEach(sx => (pr.grupos[sx] || []).forEach(g => {
+          for (let i = 1; i < g.minimos.length; i++) if (g.minimos[i] < g.minimos[i - 1]) error = `Los mínimos deben ir de menor a mayor (${sx === 'M' ? 'hombres' : 'mujeres'} ${g.edadMin}-${g.edadMax}).`;
+          if (g.edadMin > g.edadMax) error = 'Una franja tiene la edad mínima mayor que la máxima.';
+        }));
+        if (error) { toast(error, 'error'); return; }
+        S.guardarBaremos(B); toast('Baremo guardado. Todas las evaluaciones se recalculan con él.'); vistaBaremos();
+      };
+    }
+
+    function editorJSON() {
+      $('#b-editor').innerHTML = `
+        <p>Edite aquí todos los baremos en formato JSON. Para <strong>agregar una prueba nueva</strong> añada una clave con la misma
+        estructura (nombre, tipo, unidad, tiempoDefecto, zona, capacidad, categorias, grupos.M, grupos.F). Aparecerá automáticamente en
+        el formulario, el panel, los gráficos, el diagnóstico y las exportaciones.</p>
+        <textarea id="b-json" class="json" spellcheck="false">${esc(JSON.stringify(B, null, 2))}</textarea>
+        <div class="fila-btn"><button class="btn" id="b-plantilla">Insertar plantilla de prueba nueva</button><button class="btn btn-prim" id="b-json-ok">💾 Validar y guardar</button></div>`;
+      $('#b-plantilla').onclick = () => {
+        let obj; try { obj = JSON.parse($('#b-json').value); } catch (e) { toast('El JSON actual no es válido.', 'error'); return; }
+        let n = 1; while (obj['prueba_nueva_' + n]) n++;
+        obj['prueba_nueva_' + n] = { nombre: 'Prueba nueva', tipo: 'repeticiones', unidad: 'rep', tiempoDefecto: '1 min', zona: 'cardio',
+          capacidad: 'Describa la capacidad', fuente: '', categorias: [{ label: 'Malo', nivel: 2 }, { label: 'Regular', nivel: 3 }, { label: 'Bueno', nivel: 4 }, { label: 'Excelente', nivel: 6 }],
+          grupos: { M: [{ edadMin: 0, edadMax: 120, minimos: [0, 10, 20, 30] }], F: [{ edadMin: 0, edadMax: 120, minimos: [0, 10, 20, 30] }] } };
+        $('#b-json').value = JSON.stringify(obj, null, 2);
+      };
+      $('#b-json-ok').onclick = () => {
+        try {
+          const obj = JSON.parse($('#b-json').value);
+          validarBaremos(obj); S.guardarBaremos(obj); toast('Baremos guardados.'); vistaBaremos();
+        } catch (e) { toast(e.message, 'error'); }
+      };
+    }
+
+    const abrir = tab => {
+      actual = tab;
+      $$('#b-tabs button').forEach(b => b.classList.toggle('activa', b.dataset.tab === tab));
+      tab === '__json' ? editorJSON() : editorPrueba(tab);
+    };
+    $$('#b-tabs button').forEach(b => b.onclick = () => abrir(b.dataset.tab));
+    $('#b-exp').onclick = () => X.descargar(JSON.stringify(S.baremos(), null, 2), 'baremos.json', 'application/json');
+    $('#b-imp').onchange = e => leerArchivo(e.target.files[0], txt => {
+      const obj = JSON.parse(txt); validarBaremos(obj); S.guardarBaremos(obj); toast('Baremos importados.'); vistaBaremos();
+    });
+    $('#b-reset').onclick = async () => {
+      if (await confirmar('Restaurar baremos', 'Se descartarán los cambios y se usarán los baremos originales del Excel.', 'Restaurar')) {
+        S.restaurarBaremos(); toast('Baremos originales restaurados.'); vistaBaremos();
+      }
+    };
+    abrir(actual);
+  }
+
+  /** Comprueba la estructura de un objeto de baremos; lanza Error si no es válida. */
+  function validarBaremos(obj) {
+    if (!obj || typeof obj !== 'object' || !Object.keys(obj).length) throw new Error('No hay pruebas definidas.');
+    Object.entries(obj).forEach(([id, p]) => {
+      const pre = `Prueba "${id}": `;
+      if (!p.nombre) throw new Error(pre + 'falta "nombre".');
+      if (!Array.isArray(p.categorias) || p.categorias.length < 2) throw new Error(pre + '"categorias" necesita al menos 2 elementos.');
+      p.categorias.forEach(c => { if (!c.label || !(c.nivel >= 1 && c.nivel <= 6)) throw new Error(pre + 'cada categoría necesita "label" y "nivel" entre 1 y 6.'); });
+      if (!p.grupos || !Array.isArray(p.grupos.M) || !p.grupos.M.length) throw new Error(pre + 'faltan "grupos.M".');
+      if (!Array.isArray(p.grupos.F) || !p.grupos.F.length) throw new Error(pre + 'faltan "grupos.F".');
+      ['M', 'F'].forEach(sx => p.grupos[sx].forEach(g => {
+        if (!Array.isArray(g.minimos) || g.minimos.length !== p.categorias.length) throw new Error(pre + `cada franja debe tener ${p.categorias.length} mínimos.`);
+        if (g.minimos.some(v => typeof v !== 'number')) throw new Error(pre + 'los mínimos deben ser números.');
+        if (typeof g.edadMin !== 'number' || typeof g.edadMax !== 'number') throw new Error(pre + 'cada franja necesita edadMin y edadMax.');
+      }));
+      p.tipo = p.tipo || 'repeticiones'; p.unidad = p.unidad || 'rep'; p.zona = p.zona || 'cardio'; p.capacidad = p.capacidad || p.nombre;
+    });
+  }
+
+  function leerArchivo(f, cb) {
+    if (!f) return;
+    const lector = new FileReader();
+    lector.onload = () => { try { cb(lector.result); } catch (e) { toast('Archivo no válido: ' + e.message, 'error'); } };
+    lector.readAsText(f);
+  }
+
+  // ===================================================================== DATOS
+  function vistaDatos() {
+    vista().innerHTML = `
+      <div class="cab-vista"><div><h1>Datos y copias de seguridad</h1>
+        <p class="muted">${VFI.enNube ? 'Los datos se guardan en su cuenta (privados para usted).' : 'Los datos se guardan en este navegador' + (S.persistente ? '' : ' <strong>(no disponible: solo memoria)</strong>')}.
+        ${S.participantes().length} participante(s), ${S.evaluaciones().length} evaluación(es).</p></div></div>
+      <section class="rejilla-2">
+        <div class="tarjeta"><h2>Copia de seguridad</h2><p>Descarga o restaura todos los participantes, evaluaciones y baremos.</p>
+          <div class="fila-btn"><button class="btn btn-prim" id="d-exp">Descargar copia (.json)</button>
+          <label class="btn">Restaurar copia<input type="file" id="d-imp" accept=".json,application/json" hidden></label></div></div>
+        <div class="tarjeta"><h2>Exportar todo</h2><p>Todas las evaluaciones con sus cálculos, clasificaciones y diagnóstico.</p>
+          <div class="fila-btn"><button class="btn" id="d-csv">CSV</button><button class="btn" id="d-xlsx">Excel (.xlsx)</button></div></div>
+        <div class="tarjeta"><h2>Casos de la plantilla Excel</h2><p>Carga las dos valoraciones de las hojas HOMBRE y MUJER para comprobar que los resultados coinciden.</p>
+          <div class="fila-btn"><button class="btn" id="d-demo">Cargar casos del Excel</button></div></div>
+        <div class="tarjeta"><h2>Borrar todo</h2><p>Elimina todos los datos guardados en este navegador.</p>
+          <div class="fila-btn"><button class="btn btn-peligro" id="d-borrar">Borrar todos los datos</button></div></div>
+      </section>`;
+    $('#d-exp').onclick = () => X.descargar(JSON.stringify(S.exportarTodo(), null, 2), `vfi_copia_${hoy()}.json`, 'application/json');
+    $('#d-imp').onchange = e => leerArchivo(e.target.files[0], async txt => {
+      const obj = JSON.parse(txt);
+      if (await confirmar('Restaurar copia', 'Los datos actuales se reemplazarán por los de la copia.', 'Restaurar')) {
+        S.importarTodo(obj); aplicarTema(); toast('Copia restaurada.'); vistaDatos();
+      }
+    });
+    $('#d-csv').onclick = () => S.evaluaciones().length ? X.exportarCSV(S.evaluaciones()) : toast('No hay evaluaciones.', 'error');
+    $('#d-xlsx').onclick = () => S.evaluaciones().length ? X.exportarXLSX(S.evaluaciones()) : toast('No hay evaluaciones.', 'error');
+    $('#d-demo').onclick = () => { const n = cargarCasosExcel(); toast(n ? `${n} caso(s) cargado(s).` : 'Los casos ya estaban cargados.'); vistaDatos(); };
+    $('#d-borrar').onclick = async () => {
+      if (await confirmar('Borrar todos los datos', 'Se eliminarán todos los participantes, evaluaciones y baremos personalizados. No se puede deshacer.', 'Borrar todo')) {
+        S.borrarTodo(); toast('Datos borrados.'); vistaDatos();
+      }
+    };
+  }
+
+  /** Datos exactos de las hojas HOMBRE y MUJER del Excel (edad manual: el Excel no trae fecha de nacimiento). */
+  VFI.CASOS_EXCEL = [
+    { p: { nombre: 'Caso Excel - Hombre', sexo: 'M' },
+      ev: { fecha: '2024-03-18', edad: 25, peso: 65, estatura: 170, resultados: {
+        sentadillas: { tiempo: '1 min', valor: 53 }, flexiones: { tiempo: '1 min', valor: 10 }, abdominales: { tiempo: '1 min', valor: 22 },
+        marcha: { tiempo: '1 min', valor: 110 }, plancha: { tiempo: '', valor: 60 }, burpees: { tiempo: '1 min', valor: 23 } } } },
+    { p: { nombre: 'Caso Excel - Mujer', sexo: 'F' },
+      ev: { fecha: '2024-03-18', edad: 26, peso: 70, estatura: 160, resultados: {
+        sentadillas: { tiempo: '1 min', valor: 32 }, flexiones: { tiempo: '1 min', valor: 9 }, abdominales: { tiempo: '1 min', valor: 11 },
+        marcha: { tiempo: '1 min', valor: 74 }, plancha: { tiempo: '', valor: 40 }, burpees: { tiempo: '1 min', valor: 15 } } } }
+  ];
+
+  function cargarCasosExcel() {
+    let n = 0;
+    VFI.CASOS_EXCEL.forEach(c => {
+      if (S.participantes().some(p => p.nombre === c.p.nombre)) return;
+      const p = S.guardarParticipante(S.clonar(c.p));
+      S.guardarEvaluacion(Object.assign(S.clonar(c.ev), { participanteId: p.id, observaciones: 'Caso importado de la plantilla Excel.' }));
+      n++;
+    });
+    return n;
+  }
+
+  // ====================================================================== Tema
+  function aplicarTema() {
+    const t = S.ajustes().tema || (matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+    document.documentElement.dataset.tema = t;
+  }
+
+  // ===================================================================== Inicio
+  function iniciar() {
+    S.cargar();
+    aplicarTema();
+    $('#btn-tema').onclick = () => {
+      S.guardarAjustes({ tema: document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro' });
+      aplicarTema();
+    };
+    $('#btn-menu').onclick = () => document.body.classList.toggle('menu-abierto');
+    $('#velo').onclick = () => document.body.classList.remove('menu-abierto');
+    window.addEventListener('hashchange', navegar);
+    if (!S.persistente && !VFI.enArtifact) toast('El navegador no permite guardar datos: se trabajará en memoria.', 'error');
+    navegar();
+  }
+
+  VFI.app = { iniciar, cargarCasosExcel, validarBaremos, toast, navegar };
+  document.addEventListener('DOMContentLoaded', iniciar);
+})(window.VFI = window.VFI || {});
+
+</script>
+</body>
+</html>
