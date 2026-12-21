@@ -218,7 +218,13 @@ dialog .fila-btn { justify-content: flex-end; margin: 0; }
 .inf-firma p { margin: 3px 0; }
 
 @media print {
-  @page { size: A4; margin: 14mm; }
+  /* margin 0: el navegador no imprime encabezado/pie (URL de la app). El margen
+     lo dan el padding lateral y los espaciadores repetidos de .pag (exportar.paginar). */
+  @page { size: A4; margin: 0; }
+  #zona-impresion { padding: 0 14mm; }
+  .pag { width: 100%; border-collapse: collapse; }
+  .pag > * > tr > td { padding: 0; border: 0; }
+  .pag-esp { height: 12mm; }
   :root, [data-tema="oscuro"] { --azul: #1d4ed8; --verde: #16a34a; --ambar: #d97706; --rojo: #dc2626; --texto: #0f172a; --texto-2: #64748b; --borde: #e2e8f0; --superficie: #fff; }
   body { background: #fff; }
   body.imprimiendo > *:not(#zona-impresion) { display: none !important; }
@@ -1375,16 +1381,28 @@ dialog .fila-btn { justify-content: flex-end; margin: 0; }
   }
 
   /** Abre el diálogo de impresión con el informe (Guardar como PDF). */
-  function imprimirInforme(html) {
+  /**
+   * Envuelve el informe en una tabla cuyos thead/tfoot vacíos se repiten en cada
+   * página: dan el margen superior/inferior porque @page usa margin:0, y así el
+   * navegador no imprime su encabezado/pie (título, URL de la app, fecha).
+   */
+  function paginar(html) {
+    return '<table class="pag"><thead><tr><td><div class="pag-esp"></div></td></tr></thead>' +
+      '<tfoot><tr><td><div class="pag-esp"></div></td></tr></tfoot><tbody><tr><td>' + html + '</td></tr></tbody></table>';
+  }
+
+  function imprimirInforme(html, titulo) {
     const cont = document.getElementById('zona-impresion');
-    cont.innerHTML = html;
+    cont.innerHTML = paginar(html);
     document.body.classList.add('imprimiendo');
-    const limpiar = () => { document.body.classList.remove('imprimiendo'); cont.innerHTML = ''; window.removeEventListener('afterprint', limpiar); };
+    const tituloOriginal = document.title;
+    if (titulo) document.title = titulo;   // nombre sugerido del PDF
+    const limpiar = () => { document.body.classList.remove('imprimiendo'); cont.innerHTML = ''; document.title = tituloOriginal; window.removeEventListener('afterprint', limpiar); };
     window.addEventListener('afterprint', limpiar);
     setTimeout(() => window.print(), 50);
   }
 
-  VFI.exportar = { tabla, csv, xlsx, zip, crc32, tablaBaremos, descargar, exportarCSV, exportarXLSX, informeHTML, imprimirInforme };
+  VFI.exportar = { tabla, csv, xlsx, zip, crc32, tablaBaremos, descargar, exportarCSV, exportarXLSX, informeHTML, imprimirInforme, paginar };
 })(window.VFI = window.VFI || {});
 
 </script>
@@ -1600,7 +1618,7 @@ dialog .fila-btn { justify-content: flex-end; margin: 0; }
       location.hash = h.length ? '#/panel/' + h[h.length - 1].id : '#/evaluar/p/' + e.target.value;
     };
     $('#sel-ev').onchange = e => { location.hash = '#/panel/' + e.target.value; };
-    $('#btn-pdf').onclick = () => X.imprimirInforme(X.informeHTML(ev, p, r, d));
+    $('#btn-pdf').onclick = () => X.imprimirInforme(X.informeHTML(ev, p, r, d), 'Informe ' + (p.nombre || '') + ' ' + (ev.fecha || ''));
     const base = 'valoracion_' + (p.nombre || 'participante').replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g, '_');
     $('#btn-csv').onclick = () => X.exportarCSV([ev], base);
     $('#btn-xlsx').onclick = () => X.exportarXLSX([ev], base);
